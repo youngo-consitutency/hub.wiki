@@ -32,4 +32,4 @@ Agents must not endorse positions, send submissions, approve their own work, or 
 
 `scripts/agent/hub-tickets-mcp.mjs` is a separate database-based triage tool. It needs a restricted database role, reads member-supplied ticket text, and its updates are not audited by that tool. It also disables database certificate verification. It is not the recommended starting point for public contributors; prefer the staff API and an operator-reviewed setup.
 
-Code references: [content tools](https://github.com/youngo-consitutency/hub/blob/main/mcp-content/lib/client.mjs), [Intelligence routes](https://github.com/youngo-consitutency/hub/blob/main/server/routes/intelligence.js), [ticket tool](https://github.com/youngo-consitutency/hub/blob/main/scripts/agent/hub-tickets-mcp.mjs).
+Code references: [content tools](https://github.com/youngo-consitutency/hub/blob/main/mcp-content/lib/client.mjs), [Intelligence routes](https://github.com/youngo-consitutency/hub/blob/main/src/endpoints/misc.ts), [ticket tool](https://github.com/youngo-consitutency/hub/blob/main/scripts/agent/hub-tickets-mcp.mjs).

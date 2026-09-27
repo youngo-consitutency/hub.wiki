@@ -14,21 +14,14 @@ Give content contributors the editor or publisher responsibility they need. Use 
 
 An administrator cannot remove their own admin role or expire or terminate their own account through the normal account tools. Another administrator must handle those changes.
 
-## Set up the first administrator
+## Staff console
 
-For the root application, register and verify the account first. An authorised operator can then run:
-
-```sh
-export ADMIN_EMAILS='admin@example.org'
-npm run bootstrap-admin
-```
-
-The operator must already have set `DATABASE_URL` for the intended database. This command promotes an existing verified account; it does not create one or choose a default address.
+The Payload console is at `/console`. Its `users` accounts are separate from member `accounts`; a member’s Hub role does not itself create a console login. Provision named staff accounts through an authorised operator and verify their intended access. Do not use seeded demo credentials for production.
 
 ## Feedback and password support
 
 Review feedback in the staff queue, record a useful status and note, and keep member details out of public bug reports. Password resets use the configured email delivery path. Do not publish reset links or ask members to send passwords.
 
-Code references: [access rules](https://github.com/youngo-consitutency/hub/blob/main/server/lib/access.js), [admin routes](https://github.com/youngo-consitutency/hub/blob/main/server/routes/member/admin.js), [membership routes](https://github.com/youngo-consitutency/hub/blob/main/server/routes/member/teams.js), [admin setup](https://github.com/youngo-consitutency/hub/blob/main/scripts/admin/bootstrap-admin.js).
+Code references: [access rules](https://github.com/youngo-consitutency/hub/blob/main/src/lib/access.ts), [admin routes](https://github.com/youngo-consitutency/hub/blob/main/src/endpoints/staff.ts), [membership routes](https://github.com/youngo-consitutency/hub/blob/main/src/endpoints/member.ts).
 
 The [organisation and permissions guide](https://github.com/youngo-consitutency/hub/wiki/Organisation-and-permissions) sets out the proposed role boundaries and handover process.

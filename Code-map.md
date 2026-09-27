@@ -1,35 +1,28 @@
-## Root application
+The Hub is one Next.js and Payload application backed by PostgreSQL. The member interface lives in `spa/`; the staff console is at `/console`.
 
-The browser runs React. It sends requests to the Express server, which checks access and reads or writes data. Production uses PostgreSQL; local development can fall back to public fixtures and local JSON files.
+## Source
 
 | Location | Purpose |
 | --- | --- |
-| `src/App.jsx` | Routes and page selection |
-| `src/pages/` | Member, public, and staff pages |
-| `src/features/platform/` | Work, decisions, membership, and platform screens |
-| `src/components/`, `src/styles/` | Shared interface components and styles |
-| `server/app.js`, `server/routes/` | Server setup and request handlers |
-| `server/lib/access.js` | Account permissions and responsibility checks |
-| `server/lib/` | Membership, content, search, notifications, and other workflows |
-| `server/modules/platform/` | Shared work and responsibility services |
-| `shared/` | Validation and definitions used by browser and server |
-| `data/` | Reviewed public content; local private stores are ignored |
-| `migrations/` | Ordered PostgreSQL changes for the root app |
-| `tests/` | Root tests, including database checks |
-| `scripts/` | Content checks, setup, imports, and operator commands |
+| `spa/src/App.jsx`, `spa/src/pages/` | Member routes and pages |
+| `spa/src/features/platform/` | Work, decisions, membership, and platform screens |
+| `spa/src/components/`, `spa/src/styles/` | Shared interface components and styles |
+| `spa/shared/` | Shared validation and content definitions |
+| `src/app/` | Next.js pages and API entry points |
+| `src/collections/` | Payload records and collection permissions |
+| `src/endpoints/` | Hub API handlers |
+| `src/lib/access.ts` | Account permissions and responsibility checks |
+| `src/lib/`, `src/modules/` | Membership, content, search, notifications, and negotiation workflows |
+| `src/db/migrations/` | PostgreSQL schema changes |
+| `data/` | Public seed content; never member records |
+| `tests/` | Integration and browser tests |
+| `scripts/` | Seed, imports, content checks, and assistant tools |
 | `public/` | Icons, install support, and consultation pages |
-| `api/`, `vercel.json` | The separate Vercel preview entry point |
 
-Reuse the shared interface before adding page-specific styles. Put access decisions on the server; hiding a button is not an access check.
-
-## Hub v2
-
-`hub-v2/src/collections/` defines Payload records. `hub-v2/src/endpoints/` provides the app’s API, `hub-v2/src/lib/access.ts` checks access, and `hub-v2/src/db/migrations/` owns its database changes. The copied member interface is in `hub-v2/spa/`.
-
-This app has its own lockfile and tests. Root checks exclude it. Changes in root `src/` do not automatically update the copied interface; compare both when changing shared behaviour.
+Reuse shared interface components. Protect both custom endpoints and Payload’s generated APIs; hiding a button is not an access check.
 
 ## Content service
 
 `mcp-content/` calls the Hub’s HTTP API using a Hub account. It does not connect to the database. `scripts/agent/hub-content-mcp.mjs` exposes the same tools to assistants that run a local process.
 
-See [Agent tools](https://github.com/youngo-consitutency/hub/wiki/Agent-tools), [Deployment](https://github.com/youngo-consitutency/hub/wiki/Deployment), and [Project status](https://github.com/youngo-consitutency/hub/wiki/Project-status) for boundaries and known limits.
+See [Agent tools](https://github.com/youngo-consitutency/hub/wiki/Agent-tools) and [Deployment](https://github.com/youngo-consitutency/hub/wiki/Deployment).

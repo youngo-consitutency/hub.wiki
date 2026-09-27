@@ -1,6 +1,6 @@
 ## Branch rules
 
-`main` requires a pull request, resolved review conversations, and passing `Node 20.19.0` and `Node 22` checks from GitHub Actions. Force pushes and deletion are blocked. These protections have no exceptions.
+`main` requires a pull request, resolved review conversations, and passing `Node 22` and `Node 24` checks from GitHub Actions. Force pushes and deletion are blocked. These protections have no exceptions.
 
 A separate rule requires one approving review and a branch that is up to date with `main`. New changes dismiss older approvals, and someone other than the last pusher must approve. Only `unnobatroo` can bypass this rule, and only when merging a pull request. Passing checks remain mandatory for that account too.
 
@@ -8,7 +8,7 @@ Auto-merge is disabled because GitHub enables it for the whole repository, rathe
 
 Version tags matching `v*` cannot be moved or deleted. Create them only for an intentional release.
 
-The workflow checks formatting without writing commits. It uses read-only repository permissions, exact action commit versions, and PostgreSQL 16 for database tests. A green root check is not evidence that Hub v2 passed its separate tests.
+The workflow uses read-only repository permissions, exact action commit versions, and a disposable PostgreSQL 16 database. It runs lint, build, migrations, seed, API and browser tests, and a production dependency audit on Node 22 and 24.
 
 ## Releases
 

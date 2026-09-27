@@ -8,7 +8,7 @@ Creating, approving, and publishing are separate actions. A saved draft is not p
 
 ## Resources
 
-Verified members can suggest resources from `/resources`. Suggestions go through review before appearing publicly. Use a clear title, an original source link, and the closest available category. The allowed categories are defined in `shared/resourceHub.js` and `shared/resourceCategories.js`.
+Verified members can suggest resources from `/resources`. Suggestions go through review before appearing publicly. Use a clear title, an original source link, and the closest available category. The allowed categories are defined in `spa/shared/resourceHub.js` and `spa/shared/resourceCategories.js`.
 
 ## Organisation opportunities
 
@@ -16,18 +16,18 @@ Organisation owners and representatives can post through `/ngo`. Viewer seats ca
 
 ## Content stored with the code
 
-The root application also reads public content from `data/fixtures.json`, the resource catalogue files, and `data/wg-sections/`. Published records and group settings can replace parts of that initial content. `hub-v2` stores its content through Payload collections instead.
+Live content is stored through Payload collections. `data/fixtures.json`, the resource catalogue, and `data/wg-sections/` provide public seed and reference material; changing a file does not automatically update the database.
 
 For a file change:
 
 1. Find the existing item and keep its stable ID.
 2. Use a reliable public source and check dates and time zones.
 3. Change only the relevant public fields.
-4. Run `npm run content:check`, then the normal contribution checks.
+4. Run `node scripts/content/check-content.js`, then the normal contribution checks.
 5. Open a pull request with the source link and a short explanation.
 
 The content check validates `data/fixtures.json` and the working-group list. It does not prove that every external link or deadline is current. Never add private group links, member records, or credentials to a public file.
 
 Assistant tools use the same live API. See [Agent tools](https://github.com/youngo-consitutency/hub/wiki/Agent-tools) before using them, especially for updates that can publish immediately.
 
-Code references: [content workflow](https://github.com/youngo-consitutency/hub/blob/main/server/lib/contentWorkflow.js), [public content store](https://github.com/youngo-consitutency/hub/blob/main/server/lib/store.js), [content validation](https://github.com/youngo-consitutency/hub/blob/main/scripts/content/check-content.js).
+Code references: [content workflow](https://github.com/youngo-consitutency/hub/blob/main/src/lib/content.ts), [public content store](https://github.com/youngo-consitutency/hub/blob/main/src/lib/views.ts), [content validation](https://github.com/youngo-consitutency/hub/blob/main/scripts/content/check-content.js).

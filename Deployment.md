@@ -1,35 +1,23 @@
-These steps describe the root application’s checked-in Railway setup. Confirm the actual service, database, and source repository before deploying. The code alone cannot tell you which commit is live.
+Deploy the Next.js/Payload app from the repository root. Confirm the intended project, database, environment, and commit before deployment.
 
 ## Railway
 
-Use the `youngo-hub` service explicitly, with a staging environment before production. The source repository is `youngo-consitutency/hub`.
+Use the `youngo-hub` service explicitly, with staging before production. The checked-in configuration builds with `npm run build`, applies `npm run migrate` before deployment, starts with `npm start`, and checks `/healthz`.
 
-The root configuration:
+Set `DATABASE_URL`, `PAYLOAD_SECRET`, `APP_BASE_URL`, and `APP_ORIGIN`. Route the domain to the port supplied by Railway. Keep the HTTP content MCP as a separate service.
 
-1. Installs dependencies, including the packages needed to build.
-2. Builds with `npm run build`.
-3. Applies database changes with `npm run migrate` before deployment.
-4. Starts with `npm start`.
-5. Checks `/healthz`.
+## Vercel
 
-Set `DATABASE_URL`, `APP_ORIGIN`, and production mode. Route the public domain to the port Railway supplies. Keep the email worker and HTTP content service separate from the web service.
+Use the Next.js framework and repository root. The former Express `vercel.json` entry point has been removed. Leave `STANDALONE_BUILD` unset.
 
-## Before and after a release
+The maintainer reports that the project is now named `youngo-hub` and `youngo-hub.vercel.app` currently serves a seeded preview. Verify that project and its environment variables in Vercel before promotion. A merge and `vercel --prod` are separate operations; a production URL is not proof that the database or permissions are ready for member data.
 
-Check that the intended commit passed GitHub checks. Back up the database before database changes, test the restore process, and review the pending migrations. The root migration runner records completed files and applies each new file in a transaction; it does not provide an automatic downgrade command.
+## Release checks
 
-After staging, check sign-in, one representative member flow, staff access, and the health endpoint. Repeat the relevant checks after production deployment. `/healthz` reports the configured storage mode; it is not a full database or application test.
+The Payload schema is separate from the former Express database. Verify any member-data transfer in staging, back up the source, test restoration, and record a rollback plan. Do not seed a member database.
 
-Record the deployed commit and any database changes in the release notes. If a release fails, restoring older application code may not undo a database change. Decide on rollback or a forward fix based on the migration.
+Check sign-in, member and staff flows, permission boundaries, mail, and migration results. `/healthz` only confirms that the process responds; it does not test the database.
 
-## Preview deployment
+Record the deployed commit and database changes. Reverting application code does not automatically undo a schema change.
 
-`api/index.js` and `vercel.json` provide a separate preview path. `READ_ONLY_PREVIEW=1` blocks most changes, but consultation contributions can be accepted when durable database storage is configured.
-
-A working preview does not prove that membership, mail, or staff tools are ready for production. Do not reuse historical preview links as evidence of current service status.
-
-## Hub v2
-
-The root Railway setup does not deploy `hub-v2/`. It has different dependencies, database migrations, and configuration. Its Docker and Compose files need further work; see the [hub-v2 README](https://github.com/youngo-consitutency/hub/blob/main/hub-v2/README.md).
-
-Code references: [Railway configuration](https://github.com/youngo-consitutency/hub/blob/main/railway.json), [build installation](https://github.com/youngo-consitutency/hub/blob/main/nixpacks.toml), [migration runner](https://github.com/youngo-consitutency/hub/blob/main/scripts/database/migrate.js), [preview restrictions](https://github.com/youngo-consitutency/hub/blob/main/server/app.js).
+Code references: [Railway](https://github.com/youngo-consitutency/hub/blob/main/railway.json), [build installation](https://github.com/youngo-consitutency/hub/blob/main/nixpacks.toml), [migrations](https://github.com/youngo-consitutency/hub/blob/main/src/db/migrations/index.ts), [Next.js configuration](https://github.com/youngo-consitutency/hub/blob/main/next.config.ts).
