@@ -30,3 +30,5 @@ The operator must already have set `DATABASE_URL` for the intended database. Thi
 Review feedback in the staff queue, record a useful status and note, and keep member details out of public bug reports. Password resets use the configured email delivery path. Do not publish reset links or ask members to send passwords.
 
 Code references: [access rules](https://github.com/youngo-consitutency/hub/blob/main/server/lib/access.js), [admin routes](https://github.com/youngo-consitutency/hub/blob/main/server/routes/member/admin.js), [membership routes](https://github.com/youngo-consitutency/hub/blob/main/server/routes/member/teams.js), [admin setup](https://github.com/youngo-consitutency/hub/blob/main/scripts/admin/bootstrap-admin.js).
+
+The [organisation and permissions guide](https://github.com/youngo-consitutency/hub/wiki/Organisation-and-permissions) sets out the proposed role boundaries and handover process.

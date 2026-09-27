@@ -21,4 +21,4 @@ cd hub.wiki
 
 The wiki uses `master`. Review changes before pushing: the main repository’s branch rules do not cover it. GitHub displays the page title automatically, so do not repeat it as a Markdown heading.
 
-Keep page names stable, use `##` for sections, and check links after editing.
+Use British English. Keep page names stable, use `##` for sections, and check links after editing. Preserve identifiers, official titles, and quotations.

@@ -17,4 +17,5 @@
 - [Configuration](https://github.com/youngo-consitutency/hub/wiki/Configuration)
 - [Deployment](https://github.com/youngo-consitutency/hub/wiki/Deployment)
 - [Agent tools](https://github.com/youngo-consitutency/hub/wiki/Agent-tools)
+- [Organisation and permissions](https://github.com/youngo-consitutency/hub/wiki/Organisation-and-permissions)
 - [Project maintenance](https://github.com/youngo-consitutency/hub/wiki/Project-maintenance)
