@@ -1,5 +1,7 @@
 A demo is a running Hub with fictional accounts and records stored in a separate hosted database. It uses the normal sign-in, API and permission checks.
 
+The current [hosted demo](https://youngo-hub.vercel.app) uses the original `youngo-hub` Vercel project. Its production address serves fictional data from an isolated Neon branch; a separate Vercel project is unnecessary.
+
 ## Isolation
 
 Create an empty database with the current schema. For Neon, a **schema-only branch** copies the structure without copying member records. An ordinary branch may copy data too, so it is not equivalent.

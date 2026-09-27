@@ -15,12 +15,14 @@ The Hub is one Next.js/Payload application with membership and induction, workin
 | Licence label | The package still says MIT while the repository licence is GPL-3.0; maintainers must resolve the inherited label |
 | Ticket assistant | The older database tool has no audit record for updates and disables certificate verification |
 | Agent proposals | Tracking and contribution code does not prove the full planned proposal and independent approval flow is complete |
-| Live service | Passing checks do not confirm production data, mail, or deployment readiness; the Vercel project rename and seeded preview were reported by the maintainer |
+| Live member records | The Vercel production address currently serves fictional demo data. The former member database has not been migrated or replaced |
 
 Use [issues](https://github.com/youngo-consitutency/hub/issues) for bugs and proposed changes. The access and approval rules in AGENTS.md still apply.
 
 ## Interface and demo
 
-The [Around YOUNGO update](https://github.com/youngo-consitutency/hub/pull/17) replaces the public landing page and improves shared layouts, resource browsing, session restoration and scoped management links. Its [hosted demo](https://youngo-hub-demo.vercel.app) uses a separate, schema-only Neon branch populated with fictional records. It does not establish that the live member service has been upgraded or migrated.
+[PR #17](https://github.com/youngo-consitutency/hub/pull/17) improves shared layouts, resource browsing, session restoration and scoped management links. [PR #18](https://github.com/youngo-consitutency/hub/pull/18) makes the About YOUNGO page the public homepage and removes the alternative landing page and its generated image. Signed-in members retain their dashboard.
 
-The change passed Node 22 and Node 24 CI, local API and browser checks, and desktop/mobile layout checks. The architecture and workflow diagrams are in [How the Hub works](https://github.com/youngo-consitutency/hub/wiki/How-the-Hub-works).
+The [hosted demo](https://youngo-hub.vercel.app) runs in the original `youngo-hub` Vercel project. Its production environment uses a separate, schema-only Neon branch populated with fictional records. No additional Vercel project is needed. Email and push delivery are disabled, and the former member database is unchanged.
+
+Node 22 and Node 24 CI passed for both changes. The latest deployment passed homepage and browser sign-in checks, and all 11 demo accounts signed in through the hosted API. This does not establish that every workflow is ready for real member records. Architecture and workflow diagrams are in [How the Hub works](https://github.com/youngo-consitutency/hub/wiki/How-the-Hub-works).

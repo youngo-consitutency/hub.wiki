@@ -10,7 +10,15 @@ Set `DATABASE_URL`, `PAYLOAD_SECRET`, `APP_BASE_URL`, and `APP_ORIGIN`. Route th
 
 Use the Next.js framework and repository root. The former Express `vercel.json` entry point has been removed. Leave `STANDALONE_BUILD` unset.
 
-The maintainer reports that the project is now named `youngo-hub` and `youngo-hub.vercel.app` currently serves a seeded preview. Verify that project and its environment variables in Vercel before promotion. A merge and `vercel --prod` are separate operations; a production URL is not proof that the database or permissions are ready for member data.
+Use the existing `youngo-hub` project in the `mashincar` scope. Its main address is [youngo-hub.vercel.app](https://youngo-hub.vercel.app). The production environment currently uses an isolated Neon database of fictional demo accounts and content, with delivery disabled. Do not create another project or seed the former member database.
+
+After checks pass, deploy from the linked repository with `vercel deploy --prod --yes --scope mashincar`. A merge does not deploy this project automatically. Verify the address, sign-in and records after deployment.
+
+### Custom domain
+
+In the project's **Settings → Domains**, add the domain you control, such as `youngohub.org`, and optionally `www.youngohub.org`. Copy the exact DNS records Vercel supplies into your existing DNS provider. Choose one main address and redirect the other to it. Vercel issues HTTPS certificates after verification.
+
+Set `APP_BASE_URL` and `APP_ORIGIN` to the new main HTTPS address and redeploy so sign-in and generated links use it. Adding a domain alone does not change these application settings. See [Vercel's domain guide](https://vercel.com/docs/domains/set-up-custom-domain).
 
 ## Release checks
 
