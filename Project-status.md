@@ -1,6 +1,6 @@
 ## Present in the code
 
-The Hub is one Next.js/Payload application with membership and onboarding, working-group workspaces, content review, organisation opportunities, resources, staff tools, notifications, cited search, and negotiation tracking and contributions. It requires PostgreSQL.
+The Hub is one Next.js/Payload application with membership and induction, working-group workspaces, content review, resources, opportunities, decisions, voting, elections, operational requests, staff tools and negotiation work. PostgreSQL stores its records.
 
 [PR #12](https://github.com/youngo-consitutency/hub/pull/12) consolidates the former applications at the root. The member interface is in `spa/`, server code in `src/`, and the staff console at `/console`. Deployment status must be confirmed separately.
 
@@ -8,9 +8,9 @@ The Hub is one Next.js/Payload application with membership and onboarding, worki
 
 | Area | Current limit |
 | --- | --- |
-| Permissions | The [proposed role model](https://github.com/youngo-consitutency/hub/wiki/Organisation-and-permissions) still needs implementation and endpoint-level verification before use with live member data |
+| Permissions | PR #15 added scoped roles, governance workflows and generated-API protections. This is not a complete independent audit; verify each sensitive workflow before using live member data |
 | Member-data migration | Fresh-database migrations and demo tests do not establish that the former Express database has been transferred safely |
-| Automated checks | CI covers lint, build, fresh migrations, 11 API tests and seven Chromium tests on Node 22 and 24; this is not a complete permission or feature audit |
+| Automated checks | The repository contains lint, build, API and Chromium checks. Test coverage and counts change; a passing run is not a complete permission or feature audit |
 | Public clone | Some private negotiation material is not included; affected flows may be empty |
 | Licence label | The package still says MIT while the repository licence is GPL-3.0; maintainers must resolve the inherited label |
 | Ticket assistant | The older database tool has no audit record for updates and disables certificate verification |

@@ -1,4 +1,4 @@
-This is the recommended model, not a claim that every permission is already implemented. Keep constituency mandates, Hub account access, and technical ownership separate.
+These are the intended role boundaries. The current code includes scoped assignments, decision and election workflows, operational requests and generated-API protections; each sensitive flow still needs verification against the applicable policy. Keep constituency mandates, Hub account access, and technical ownership separate.
 
 ## Constituency structure
 

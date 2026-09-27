@@ -7,7 +7,8 @@ Keep credentials in your local environment or deployment service’s secret sett
 | `DATABASE_URL` | Required PostgreSQL connection for this app’s schema |
 | `PAYLOAD_SECRET` | Stable secret for Payload authentication |
 | `APP_BASE_URL` | Public URL used in links and application requests |
-| `APP_ORIGIN` | Public origin used by account flows; keep it aligned with the intended environment |
+| `HUB_DEMO_MODE=true` | Suppress application email and push delivery in an isolated demo |
+| `NEXT_PUBLIC_HUB_DEMO=true` | Show the demo notice; set before building |
 | `PORT` | Next.js server port; default 3000 or the host-provided port |
 | `STANDALONE_BUILD=1` | Enable standalone output for Docker; omit for Vercel and `next start` |
 
@@ -15,7 +16,7 @@ Use separate databases and credentials for local work, previews, staging, and pr
 
 ## Email
 
-Configure `SMTP_URL`, or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_SECURE`. Set `EMAIL_FROM` to the approved sender. Use a test relay and `EMAIL_RECIPIENT_ALLOWLIST` for staging.
+Configure `SMTP_URL`, or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_SECURE`. Set `EMAIL_FROM` to the approved sender. Use a test relay for staging. The current email transport does not enforce `EMAIL_RECIPIENT_ALLOWLIST`; do not rely on that legacy setting.
 
 `EMAIL_UNSUBSCRIBE_SECRET` signs unsubscribe links; `EMAIL_WEBHOOK_SECRET` protects delivery-event requests. Verify every account-email and notification flow before enabling real delivery. The former `npm run worker` command is not present; campaigns currently run through application handlers.
 

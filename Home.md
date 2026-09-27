@@ -1,5 +1,6 @@
 ## Members and content
 
+- [How the Hub works](https://github.com/youngo-consitutency/hub/wiki/How-the-Hub-works)
 - [Member guide](https://github.com/youngo-consitutency/hub/wiki/Member-guide)
 - [Content and publishing](https://github.com/youngo-consitutency/hub/wiki/Content-and-publishing)
 - [Staff guide](https://github.com/youngo-consitutency/hub/wiki/Staff-guide)
@@ -13,6 +14,7 @@
 ## Operations
 
 - [Configuration](https://github.com/youngo-consitutency/hub/wiki/Configuration)
+- [Demo environments](https://github.com/youngo-consitutency/hub/wiki/Demo-environments)
 - [Deployment](https://github.com/youngo-consitutency/hub/wiki/Deployment)
 - [Agent tools](https://github.com/youngo-consitutency/hub/wiki/Agent-tools)
 - [Organisation and permissions](https://github.com/youngo-consitutency/hub/wiki/Organisation-and-permissions)

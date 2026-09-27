@@ -24,4 +24,4 @@ Review feedback in the staff queue, record a useful status and note, and keep me
 
 Code references: [access rules](https://github.com/youngo-consitutency/hub/blob/main/src/lib/access.ts), [admin routes](https://github.com/youngo-consitutency/hub/blob/main/src/endpoints/staff.ts), [membership routes](https://github.com/youngo-consitutency/hub/blob/main/src/endpoints/member.ts).
 
-The [organisation and permissions guide](https://github.com/youngo-consitutency/hub/wiki/Organisation-and-permissions) sets out the proposed role boundaries and handover process.
+The [organisation and permissions guide](https://github.com/youngo-consitutency/hub/wiki/Organisation-and-permissions) sets out the intended role boundaries and handover process.
