@@ -18,3 +18,9 @@ The Hub is one Next.js/Payload application with membership and induction, workin
 | Live service | Passing checks do not confirm production data, mail, or deployment readiness; the Vercel project rename and seeded preview were reported by the maintainer |
 
 Use [issues](https://github.com/youngo-consitutency/hub/issues) for bugs and proposed changes. The access and approval rules in AGENTS.md still apply.
+
+## Interface and demo
+
+The [Around YOUNGO update](https://github.com/youngo-consitutency/hub/pull/17) replaces the public landing page and improves shared layouts, resource browsing, session restoration and scoped management links. Its [hosted demo](https://youngo-hub-demo.vercel.app) uses a separate, schema-only Neon branch populated with fictional records. It does not establish that the live member service has been upgraded or migrated.
+
+The change passed Node 22 and Node 24 CI, local API and browser checks, and desktop/mobile layout checks. The architecture and workflow diagrams are in [How the Hub works](https://github.com/youngo-consitutency/hub/wiki/How-the-Hub-works).
