@@ -1,0 +1,37 @@
+# Agent tools
+
+Assistants can help prepare information, but their access must stay within the account and task they were given. A tool connection is not permission to publish or make governance decisions.
+
+## Content tools
+
+Use a Hub account with the minimum responsibilities needed. Set `HUB_ORIGIN` explicitly and provide either `HUB_TOKEN` or `HUB_EMAIL` and `HUB_PASSWORD` through secret settings.
+
+For an assistant that starts a local process, run from the repository root:
+
+```sh
+npm run mcp:content
+```
+
+For an HTTP connection, deploy `mcp-content/` separately. Set a strong `MCP_TOKEN`; connect to `/mcp` using the bearer header. Keep anonymous mode off and never give this service `DATABASE_URL`.
+
+Start with `whoami`, then `catalog_options`. Available tools cover opportunities, resource suggestions, content drafts, review, publication, and existing content updates. The Hub API still checks permissions. Some updates can apply immediately for an authorised account, so confirm the tool’s effect before calling it.
+
+## Search and research notes
+
+Public questions go to `POST /api/intelligence/public/query`; signed-in questions use `POST /api/intelligence/query`. The website exposes search at `/search`.
+
+Answers must keep their source links and a reminder to verify them. Private account records, credentials, guardian data, private messages, and personal account contact fields are excluded. Ordinary members get public evidence and their own allowed role context. Contact-channel evidence needs separate permission.
+
+The allowed research-note write is `save_research_note`. It needs citations, duplicate-request protection, independent admin approval, and a separate application step. Query responses themselves do not change records.
+
+## Negotiation proposals
+
+Negotiation tracking and contribution code exists. That does not establish that all planned agent proposal permissions are implemented. Any agent proposal flow must preserve the exact source and target versions, evidence, review, and audit requirements in [AGENTS.md](https://github.com/youngo-consitutency/hub/blob/main/AGENTS.md).
+
+Agents must not endorse positions, send submissions, approve their own work, or change official records directly. Human approval of content and authority to represent YOUNGO are separate decisions.
+
+## Older ticket tool
+
+`scripts/agent/hub-tickets-mcp.mjs` is a separate database-based triage tool. It needs a restricted database role, reads member-supplied ticket text, and its updates are not audited by that tool. It also disables database certificate verification. It is not the recommended starting point for public contributors; prefer the staff API and an operator-reviewed setup.
+
+Code references: [content tools](https://github.com/youngo-consitutency/hub/blob/main/mcp-content/lib/client.mjs), [Intelligence routes](https://github.com/youngo-consitutency/hub/blob/main/server/routes/intelligence.js), [ticket tool](https://github.com/youngo-consitutency/hub/blob/main/scripts/agent/hub-tickets-mcp.mjs).
