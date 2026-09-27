@@ -14,6 +14,7 @@ The root application includes membership and onboarding, working-group workspace
 | --- | --- |
 | Public clone | Private negotiation fixtures and some seed inputs are not included; affected tests or demo flows can be skipped or empty |
 | Automated checks | The root workflow checks the root app; it does not establish that Hub v2 passes |
+| Hub v2 dependencies | GitHub reports open alerts in its lockfile, including a critical Vitest advisory. Check the repository’s Security tab; the root dependency check does not cover this app. |
 | Hub v2 deployment | Docker expects standalone output that is not configured; Compose still uses a MongoDB starter setup despite the PostgreSQL app |
 | Hub v2 licence label | The package currently says MIT while the root licence is GPL-3.0; maintainers must confirm the intended label before changing it |
 | Feedback copying | The optional GitHub mirror can publish member-written text and an account identifier; it is not a privacy filter |
