@@ -43,7 +43,7 @@ Set the organisation’s base permission to **None**; the public repository rema
 
 GitHub’s built-in [repository roles](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization) are enough to start. Avoid paid custom roles or a separate team for every topic. GitHub access must not automatically grant Hub staff access or production credentials.
 
-Keep one approving review as the normal merge rule. The existing `unnobatroo` exception is limited to review requirements on pull requests; checks, resolved comments, and branch protections remain mandatory. Reconsider the exception once a second maintainer can review routinely.
+Approvals are currently optional, and ready pull requests can merge automatically once checks pass. Resolved comments and branch protections remain mandatory. Consider requiring one independent review once a second maintainer can review routinely.
 
 ## Hosting and operations
 
