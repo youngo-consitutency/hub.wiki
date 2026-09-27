@@ -1,8 +1,10 @@
 ## Branch rules
 
-`main` requires a pull request, resolved review conversations, and passing `Node 20.19.0` and `Node 22` checks from GitHub Actions. Approvals are optional. Force pushes and deletion are blocked; these protections have no exceptions.
+`main` requires a pull request, resolved review conversations, and passing `Node 20.19.0` and `Node 22` checks from GitHub Actions. Force pushes and deletion are blocked. These protections have no exceptions.
 
-Auto-merge is enabled. Turn it on for a reviewed, ready pull request and GitHub will merge it once the checks pass. Branches do not need updating after every change to `main`; resolve conflicts when they occur. The former approval ruleset is disabled.
+A separate rule requires one approving review and a branch that is up to date with `main`. New changes dismiss older approvals, and someone other than the last pusher must approve. Only `unnobatroo` can bypass this rule, and only when merging a pull request. Passing checks remain mandatory for that account too.
+
+Auto-merge is disabled because GitHub enables it for the whole repository, rather than for one account.
 
 Version tags matching `v*` cannot be moved or deleted. Create them only for an intentional release.
 
