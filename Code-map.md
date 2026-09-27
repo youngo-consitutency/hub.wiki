@@ -1,7 +1,3 @@
-# Code map
-
-The repository has two applications and one small content service. Choose the relevant application before editing or testing.
-
 ## Root application
 
 The browser runs React. It sends requests to the Express server, which checks access and reads or writes data. Production uses PostgreSQL; local development can fall back to public fixtures and local JSON files.

@@ -1,5 +1,3 @@
-# Content and publishing
-
 Use the website’s editing tools where they exist. They keep permissions, review, and change records together.
 
 ## Events and announcements

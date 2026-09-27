@@ -1,5 +1,3 @@
-# Agent tools
-
 Assistants can help prepare information, but their access must stay within the account and task they were given. A tool connection is not permission to publish or make governance decisions.
 
 ## Content tools

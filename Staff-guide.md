@@ -1,5 +1,3 @@
-# Staff guide
-
 Staff access should match the job someone needs to do. Being a content editor, a Membership Team member, or a working-group contact is different from being a platform administrator.
 
 ## Membership and accounts

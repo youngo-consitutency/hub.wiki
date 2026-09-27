@@ -1,14 +1,10 @@
-# Project status
-
-This page separates what is present in the repository from what has been verified in a running environment. It is not a delivery schedule or a security assessment.
-
 ## Present in the code
 
 The root application includes membership and onboarding, working-group workspaces, content review, organisation opportunities, resources, staff tools, notifications, cited search, and negotiation tracking and contributions. Public fixtures support some local flows; production requires PostgreSQL.
 
 `hub-v2/` is a separate Next.js and Payload application. It carries its own API, copied member interface, migrations, and tests. The root Railway setup still targets the root application. Confirm the live service separately.
 
-## Known limits for contributors
+## Known limits
 
 | Area | Current limit |
 | --- | --- |
@@ -24,6 +20,6 @@ The root application includes membership and onboarding, working-group workspace
 
 ## Choosing work
 
-Use [issues](https://github.com/youngo-consitutency/hub/issues) for agreed tasks and [Discussions](https://github.com/youngo-consitutency/hub/discussions) for proposals. A maintainer should confirm scope before marking an issue `good first issue`. Do not treat old design notes or this table as permission to change access rules or live data.
+Use [issues](https://github.com/youngo-consitutency/hub/issues) for bugs and proposed changes. The access and approval rules in AGENTS.md still apply.
 
 Update this page when evidence changes. Link the relevant pull request or release and say what was actually tested.

@@ -1,5 +1,3 @@
-# Configuration
-
 Keep credentials in your local environment or deployment service’s secret settings. Never put them in the wiki, a public issue, or a committed example.
 
 ## Root application
@@ -44,7 +42,7 @@ Run `npm run setup:push` to generate keys. Configure `VAPID_PUBLIC_KEY`, `VAPID_
 
 ## GitHub feedback copying
 
-`GITHUB_ISSUE_TOKEN` and `GITHUB_ISSUE_https://github.com/youngo-consitutency/hub` enable automatic copying of feedback into issues. The current code includes the report text, page details, and a Hub account identifier. It does not remove sensitive information from the member’s free text. Leave this off for a public repository unless a separate approved process prevents private information from being published.
+`GITHUB_ISSUE_TOKEN` and `GITHUB_ISSUE_REPO` enable automatic copying of feedback into issues. The current code includes the report text, page details, and a Hub account identifier. It does not remove sensitive information from the member’s free text. Leave this off for a public repository unless a separate approved process prevents private information from being published.
 
 ## Other applications
 

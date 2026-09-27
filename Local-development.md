@@ -1,8 +1,6 @@
-# Local development
+Root React and Express application. [Hub v2 setup](https://github.com/youngo-consitutency/hub/blob/main/hub-v2/README.md) is separate.
 
-These commands run the root React and Express application. For the separate Next.js version, use the [hub-v2 README](https://github.com/youngo-consitutency/hub/blob/main/hub-v2/README.md).
-
-## Quick start
+## Setup
 
 Use Node.js 22.13 or later in the Node 22 series. If you use nvm, `nvm install` and `nvm use` select the version from `.nvmrc`.
 
@@ -17,7 +15,7 @@ Open <http://localhost:5173>. Vite serves the browser app and forwards requests 
 
 Without `DATABASE_URL`, the root server uses public sample content and ignored JSON files under `data/`. Keep `NODE_ENV` out of production mode for this setup. A public clone does not contain all private demo material, so some pages can be empty.
 
-## Add a local database
+## Database
 
 With PostgreSQL installed and your local database account configured:
 
@@ -40,7 +38,7 @@ TEST_DATABASE_URL='postgres://localhost:5432/youngo_test' npm test
 
 Test code can create and remove records. Never point it at a member database.
 
-## Useful commands
+## Commands
 
 | Command | What it does |
 | --- | --- |
@@ -53,12 +51,10 @@ Test code can create and remove records. Never point it at a member database.
 
 For a built local preview, run `npm run build` followed by `npm start`.
 
-## Common problems
+## Troubleshooting
 
 - **Missing Vite or another package:** run `npm ci` from the root, with development dependencies enabled.
 - **Port already in use:** stop the older local server before restarting. `dev-all` fixes the API port at 8787.
 - **Empty negotiation pages:** the private demo fixture is not shipped in a public clone. Use an appropriately prepared local database.
 - **Skipped tests:** check whether `TEST_DATABASE_URL` or optional local fixtures are missing. A skip is not a pass.
 - **A locked workspace:** check account verification, course completion, and assigned responsibilities.
-
-See [Configuration](https://github.com/youngo-consitutency/hub/wiki/Configuration) for optional settings.

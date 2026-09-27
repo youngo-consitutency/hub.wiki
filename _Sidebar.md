@@ -1,18 +1,18 @@
 [Home](https://github.com/youngo-consitutency/hub/wiki/Home)
 
-**Using the Hub**
+**Members and content**
 
-- [Member guide](https://github.com/youngo-consitutency/hub/wiki/Member-guide)
+- [Membership](https://github.com/youngo-consitutency/hub/wiki/Member-guide)
 - [Content and publishing](https://github.com/youngo-consitutency/hub/wiki/Content-and-publishing)
-- [Staff guide](https://github.com/youngo-consitutency/hub/wiki/Staff-guide)
+- [Staff](https://github.com/youngo-consitutency/hub/wiki/Staff-guide)
 
-**Building the Hub**
+**Development**
 
 - [Local development](https://github.com/youngo-consitutency/hub/wiki/Local-development)
 - [Code map](https://github.com/youngo-consitutency/hub/wiki/Code-map)
 - [Project status](https://github.com/youngo-consitutency/hub/wiki/Project-status)
 
-**Running the project**
+**Operations**
 
 - [Configuration](https://github.com/youngo-consitutency/hub/wiki/Configuration)
 - [Deployment](https://github.com/youngo-consitutency/hub/wiki/Deployment)

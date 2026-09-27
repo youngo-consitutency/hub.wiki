@@ -1,1 +1,0 @@
-[Repository](https://github.com/youngo-consitutency/hub) · [Contribute](https://github.com/youngo-consitutency/hub/blob/main/CONTRIBUTING.md) · [Suggest a correction](https://github.com/youngo-consitutency/hub/issues/new?template=documentation.yml)
