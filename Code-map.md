@@ -24,7 +24,7 @@ Reuse the shared interface before adding page-specific styles. Put access decisi
 
 ## Hub v2
 
-`hub-v2/src/collections/` defines Payload records. `src/endpoints/` provides the app’s API, `src/lib/access.ts` checks access, and `src/db/migrations/` owns its database changes. The copied member interface is in `hub-v2/spa/`.
+`hub-v2/src/collections/` defines Payload records. `hub-v2/src/endpoints/` provides the app’s API, `hub-v2/src/lib/access.ts` checks access, and `hub-v2/src/db/migrations/` owns its database changes. The copied member interface is in `hub-v2/spa/`.
 
 This app has its own lockfile and tests. Root checks exclude it. Changes in root `src/` do not automatically update the copied interface; compare both when changing shared behaviour.
 

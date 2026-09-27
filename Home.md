@@ -1,8 +1,8 @@
 ## Members and content
 
-- [Membership](https://github.com/youngo-consitutency/hub/wiki/Member-guide)
+- [Member guide](https://github.com/youngo-consitutency/hub/wiki/Member-guide)
 - [Content and publishing](https://github.com/youngo-consitutency/hub/wiki/Content-and-publishing)
-- [Staff](https://github.com/youngo-consitutency/hub/wiki/Staff-guide)
+- [Staff guide](https://github.com/youngo-consitutency/hub/wiki/Staff-guide)
 
 ## Development
 

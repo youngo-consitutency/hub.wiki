@@ -24,7 +24,7 @@ Record the deployed commit and any database changes in the release notes. If a r
 
 ## Preview deployment
 
-`api/index.js` and `vercel.json` provide a separate preview path. `READ_ONLY_PREVIEW=1` blocks most changes, but consultation contributions can be accepted when durable database storage is configured. 
+`api/index.js` and `vercel.json` provide a separate preview path. `READ_ONLY_PREVIEW=1` blocks most changes, but consultation contributions can be accepted when durable database storage is configured.
 
 A working preview does not prove that membership, mail, or staff tools are ready for production. Do not reuse historical preview links as evidence of current service status.
 
