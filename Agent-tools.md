@@ -14,7 +14,7 @@ For an HTTP connection, deploy `mcp-content/` as a separate Node.js service on y
 
 Keep `MCP_ALLOW_ANONYMOUS` unset; turning it on lets callers use the configured Hub account without authenticating to this service. Never give this service `DATABASE_URL`.
 
-Start with `whoami`, then `catalog_options`. Available tools cover opportunities, resource suggestions, content drafts, review, publication, and existing content updates. The Hub API still checks permissions. Some updates can apply immediately for an authorised account, so confirm the tool’s effect before calling it.
+Start with `whoami`, then `catalog_options` — it returns live working groups and the current vocabulary from the Hub’s content documents, so options reflect the database rather than anything bundled in the service. Available tools cover opportunities, resource suggestions, content drafts, review, publication, and existing content updates. The Hub API still checks permissions. Some updates can apply immediately for an authorised account, so confirm the tool’s effect before calling it.
 
 ## Search and research notes
 

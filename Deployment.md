@@ -1,10 +1,10 @@
 Deploy the Next.js/Payload app from the repository root. Confirm the intended project, database, environment, and commit before deployment.
 
-## Railway
+## Containers and other hosts
 
-Use the `youngo-hub` service explicitly, with staging before production. The checked-in configuration builds with `npm run build`, applies `npm run migrate` before deployment, starts with `npm start`, and checks `/healthz`.
+The checked-in `Dockerfile` produces a standalone build (`STANDALONE_BUILD=1`); `docker-compose.yml` runs the app with a local PostgreSQL service. On any host, run `npm run migrate` before the new release serves traffic, start with `npm start`, and point the health check at `/healthz`.
 
-Set `DATABASE_URL`, `PAYLOAD_SECRET`, `APP_BASE_URL`, and `APP_ORIGIN`. Route the domain to the port supplied by Railway. Keep the HTTP content MCP as a separate service.
+Set `DATABASE_URL`, `PAYLOAD_SECRET`, `APP_BASE_URL`, and `APP_ORIGIN`. Keep the HTTP content MCP as a separate service.
 
 ## Vercel
 
@@ -13,6 +13,8 @@ Use the Next.js framework and repository root. The former Express `vercel.json` 
 Use the existing `youngo-hub` project in the `mashincar` scope. Its main address is [youngo-hub.vercel.app](https://youngo-hub.vercel.app). The production environment currently uses an isolated Neon database of fictional demo accounts and content, with delivery disabled. Do not create another project or seed the former member database.
 
 After checks pass, deploy from the linked repository with `vercel deploy --prod --yes --scope mashincar`. A merge does not deploy this project automatically. Verify the address, sign-in and records after deployment.
+
+`vercel.json` registers a cron for `GET /api/cron/notifications-drain`, which retries queued email and push jobs that the post-response drain could not finish. Protect it with `CRON_SECRET`; Vercel attaches the secret automatically. Hobby plans run crons once a day regardless of the schedule — the `after()` drain still delivers immediately, so the cron is only the retry backstop.
 
 ### Custom domain
 
@@ -24,8 +26,8 @@ Set `APP_BASE_URL` and `APP_ORIGIN` to the new main HTTPS address and redeploy s
 
 The Payload schema is separate from the former Express database. Verify any member-data transfer in staging, back up the source, test restoration, and record a rollback plan. Do not seed a member database.
 
-Check sign-in, member and staff flows, permission boundaries, mail, and migration results. `/healthz` only confirms that the process responds; it does not test the database.
+Check sign-in, member and staff flows, permission boundaries, mail, and migration results. `/healthz` only confirms that the process responds; it does not test the database. CI’s `Pre-production smoke` job builds the app, starts it against a disposable database, and exercises `/healthz`, the auth gate, login, and an authenticated member read before a merge can pass.
 
 Record the deployed commit and database changes. Reverting application code does not automatically undo a schema change.
 
-Code references: [Railway](https://github.com/youngo-consitutency/hub/blob/main/railway.json), [build installation](https://github.com/youngo-consitutency/hub/blob/main/nixpacks.toml), [migrations](https://github.com/youngo-consitutency/hub/blob/main/src/db/migrations/index.ts), [Next.js configuration](https://github.com/youngo-consitutency/hub/blob/main/next.config.ts).
+Code references: [Dockerfile](https://github.com/youngo-consitutency/hub/blob/main/Dockerfile), [cron and headers](https://github.com/youngo-consitutency/hub/blob/main/vercel.json), [migrations](https://github.com/youngo-consitutency/hub/tree/main/src/db/migrations), [Next.js configuration](https://github.com/youngo-consitutency/hub/blob/main/next.config.ts).

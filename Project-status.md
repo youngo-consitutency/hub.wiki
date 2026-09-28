@@ -10,7 +10,7 @@ The Hub is one Next.js/Payload application with membership and induction, workin
 | --- | --- |
 | Permissions | PR #15 added scoped roles, governance workflows and generated-API protections. This is not a complete independent audit; verify each sensitive workflow before using live member data |
 | Member-data migration | Fresh-database migrations and demo tests do not establish that the former Express database has been transferred safely |
-| Automated checks | The repository contains lint, build, API and Chromium checks. Test coverage and counts change; a passing run is not a complete permission or feature audit |
+| Automated checks | The repository contains lint, build, API and Chromium checks plus a pre-production smoke job and Sentry error capture. Test coverage and counts change; a passing run is not a complete permission or feature audit |
 | Public clone | Some private negotiation material is not included; affected flows may be empty |
 | Licence label | The package still says MIT while the repository licence is GPL-3.0; maintainers must resolve the inherited label |
 | Ticket assistant | The older database tool has no audit record for updates and disables certificate verification |

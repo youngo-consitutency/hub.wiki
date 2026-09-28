@@ -8,7 +8,11 @@ Auto-merge is disabled because GitHub enables it for the whole repository, rathe
 
 Version tags matching `v*` cannot be moved or deleted. Create them only for an intentional release.
 
-The workflow uses read-only repository permissions, exact action commit versions, and a disposable PostgreSQL 16 database. It runs lint, build, migrations, seed, API and browser tests, and a production dependency audit on Node 22 and 24.
+The workflow uses read-only repository permissions, exact action commit versions, and a disposable PostgreSQL 16 database. It runs lint, build, migrations, seed, API and browser tests, and a production dependency audit on Node 22 and 24. A `Pre-production smoke` job then starts the built app against a fresh disposable database and verifies `/healthz`, the anonymous-auth rejection, generated-account login, an authenticated member read, and the API error-contract shape. A separate workflow runs CodeRabbit review on pull requests.
+
+## Stacked pull requests
+
+Keep branches small and stack dependent work: open the follow-up PR against the earlier branch rather than `main`. GitHub retargets each PR automatically as its base merges, so merge the chain in order from the bottom. Do not squash unrelated branches together to shortcut the chain.
 
 ## Releases
 
