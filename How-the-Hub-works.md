@@ -97,14 +97,19 @@ Withdrawal, vetoes and accelerated processes have their own rules. A demo outcom
 
 Members can suggest content. Assigned editors prepare it and publishers review it. An assistant’s research must retain sources and a verification caveat. Research responses do not approve, publish or transmit material. Separate proposal tools, where implemented, still require the relevant human review and application steps.
 
-## The software in plain English
+## The tech stack
 
 | Part | Role | Where to look |
 | --- | --- | --- |
-| React | Builds the screens and interactive controls | `spa/src` |
-| Next.js | Runs the website and server routes | `src/app` |
-| Payload | Provides content collections, account handling and the staff console | `src/payload.config.ts`, `src/collections` |
-| PostgreSQL | Stores accounts, content, assignments and workflow records | Database; structure changes in `src/db/migrations` |
-| Domain API | The named server actions used by the member interface | `src/endpoints`, `src/lib` |
+| Next.js | Hosts the site, the API (`/api/[...slug]`), the staff console (`/console`), health check (`/healthz`) and calendar feeds (`/ics/*`) | `src/app` |
+| Payload CMS | Collection schemas, account/auth handling, admin console, migrations | `src/payload.config.ts`, `src/collections`, `src/db/migrations` |
+| PostgreSQL | Stores everything — accounts, content, assignments, workflow and audit records | Accessed via Payload and `pg` (`src/lib/pg.ts`) |
+| React SPA | The member interface, bundled into the app and routed client-side | `spa/src`, mounted by `src/components/SpaRoot.tsx` |
+| Domain API | JSON endpoints the member interface calls, one file per domain | `src/endpoints`, registered via `src/endpoints/index.ts` |
+| Domain logic | Framework-free rules (decision windows, tallies, memberships) kept separate from HTTP | `src/lib`, `src/modules` |
+| Shared vocabulary | Labels and constants used by both server and member interface | `spa/shared` |
+| Content MCP | Separate service exposing Hub content to assistant tools; never holds database credentials | `mcp-content` |
+
+Tests: Vitest integration suite (`tests/int`) runs against a real server and database; Playwright (`tests/e2e`) drives the console and member flows.
 
 A deployment is a running copy of this software. Its database, secrets and delivery settings determine whether it is a development, demo or live environment. A successful build alone does not prove the live service is ready.
