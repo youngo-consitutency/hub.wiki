@@ -19,7 +19,7 @@ Open <http://localhost:3000>. Keep the local secret stable between sessions. Set
 
 Use a fresh database for Payload. Its schema is separate from the former Express schema; a successful fresh-database migration does not import existing member data.
 
-`npm run seed` imports the reference content files from `data/`; it does not create member accounts. Tests provision their own accounts with random credentials. `npm run seed:demo` creates a local role matrix when `DEMO_EMAIL_DOMAIN` and `DEMO_PASSWORD` are supplied. Never point seed or test commands at a live member database.
+The repository carries no data — content, catalogues and accounts all live in the database. `npm run seed` only provisions a Payload console login when `CONSOLE_EMAIL` and `CONSOLE_PASSWORD` are set. Tests provision their own accounts and content with random credentials. Manage content through `/console`; never point test commands at a live member database.
 
 ## Commands
 
@@ -30,7 +30,7 @@ Use a fresh database for Payload. Its schema is separate from the former Express
 | `npm run build` | Build the Next.js application |
 | `npm start` | Serve the built app |
 | `npm run migrate` | Apply Payload database migrations |
-| `npm run test:int` | Run API tests against a running, seeded app |
+| `npm run test:int` | Run API tests against a running, migrated app |
 | `npm run test:e2e` | Run Chromium browser tests |
 
 Install the test browser with `npx playwright install chromium`. Tests create temporary accounts and may change records. Use `TEST_BASE_URL=http://localhost:3001` with a matching server to test on another port. Push tests also need temporary `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` values on the test server. The [CI workflow](https://github.com/youngo-consitutency/hub/blob/main/.github/workflows/verify.yml) shows the complete disposable setup.

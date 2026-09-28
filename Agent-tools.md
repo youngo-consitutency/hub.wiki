@@ -10,7 +10,9 @@ For an assistant that starts a local process, run from the repository root:
 npm run mcp:content
 ```
 
-For an HTTP connection, deploy `mcp-content/` separately. Set a strong `MCP_TOKEN`; connect to `/mcp` using the bearer header. Keep anonymous mode off and never give this service `DATABASE_URL`.
+For an HTTP connection, deploy `mcp-content/` as a separate Node.js service on your platform of choice (`node server.mjs`, or a container) — keep it off the Hub web process. Set `HUB_ORIGIN` explicitly: the client has a default domain that may differ from the website you intend to use. Set a strong `MCP_TOKEN`; connect to `/mcp` using `Authorization: Bearer <MCP_TOKEN>`. The default port is `8080` and health checks use `/healthz`. Prefer the bearer header over token-bearing URLs, which can appear in history and logs.
+
+Keep `MCP_ALLOW_ANONYMOUS` unset; turning it on lets callers use the configured Hub account without authenticating to this service. Never give this service `DATABASE_URL`.
 
 Start with `whoami`, then `catalog_options`. Available tools cover opportunities, resource suggestions, content drafts, review, publication, and existing content updates. The Hub API still checks permissions. Some updates can apply immediately for an authorised account, so confirm the tool’s effect before calling it.
 
@@ -28,8 +30,4 @@ Negotiation tracking and contribution code exists. That does not establish that 
 
 Agents must not endorse positions, send submissions, approve their own work, or change official records directly. Human approval of content and authority to represent YOUNGO are separate decisions.
 
-## Older ticket tool
-
-`scripts/agent/hub-tickets-mcp.mjs` is a separate database-based triage tool. It needs a restricted database role, reads member-supplied ticket text, and its updates are not audited by that tool. It also disables database certificate verification. It is not the recommended starting point for public contributors; prefer the staff API and an operator-reviewed setup.
-
-Code references: [content tools](https://github.com/youngo-consitutency/hub/blob/main/mcp-content/lib/client.mjs), [Intelligence routes](https://github.com/youngo-consitutency/hub/blob/main/src/endpoints/misc.ts), [ticket tool](https://github.com/youngo-consitutency/hub/blob/main/scripts/agent/hub-tickets-mcp.mjs).
+Code references: [HTTP service](https://github.com/youngo-consitutency/hub/blob/main/mcp-content/server.mjs), [local stdio entry](https://github.com/youngo-consitutency/hub/blob/main/scripts/agent/hub-content-mcp.mjs), [Hub API client](https://github.com/youngo-consitutency/hub/blob/main/mcp-content/lib/client.mjs), [Intelligence routes](https://github.com/youngo-consitutency/hub/blob/main/src/endpoints/misc.ts).
