@@ -24,7 +24,7 @@ Do not supply real mail, push or external-service credentials. The banner is a n
 
 Keep fictional identities, passwords and content in a private file outside the repository. Use reserved addresses such as `example.invalid`, label the environment clearly and use unrelated fictional names. Keep a manifest of imported record IDs so the dataset can be maintained without deleting unrelated records.
 
-Provision accounts through Payload so passwords are hashed normally. The existing `scripts/lib/accountSpec.ts` helper also creates scoped assignments and induction progress. For a basic local account matrix, `npm run seed:demo` requires `DEMO_EMAIL_DOMAIN` and `DEMO_PASSWORD`; it does not populate content.
+Provision accounts through Payload so passwords are hashed normally. The `scripts/lib/accountSpec.ts` helper also creates scoped assignments and induction progress; drive it from a throwaway script or `payload.create` calls in a controlled provisioning script. `npm run seed` only creates a Payload console login when `CONSOLE_EMAIL` and `CONSOLE_PASSWORD` are set — it never creates member accounts or content.
 
 Load content through the authorised server tools or Payload’s Local API against the confirmed demo database. The Local API can bypass access checks, so it belongs in a controlled provisioning script, never a public endpoint or a browser bundle.
 

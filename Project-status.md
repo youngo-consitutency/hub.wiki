@@ -16,6 +16,7 @@ The Hub is one Next.js/Payload application with membership and induction, workin
 | Ticket assistant | The older database tool has no audit record for updates and disables certificate verification |
 | Agent proposals | Tracking and contribution code does not prove the full planned proposal and independent approval flow is complete |
 | Live member records | The Vercel production address currently serves fictional demo data. The former member database has not been migrated or replaced |
+| Deploy cadence | Merges do not deploy automatically — production is deployed manually with `vercel deploy --prod`, and `npm run migrate` must be applied to the target database before or alongside the release |
 
 Use [issues](https://github.com/youngo-consitutency/hub/issues) for bugs and proposed changes. The access and approval rules in AGENTS.md still apply.
 

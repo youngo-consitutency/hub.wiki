@@ -177,6 +177,10 @@ The domain API is kept separate from the member interface itself. Its endpoints 
 
 This separation is intended to keep rules such as decision windows, membership checks and vote tallies reusable and testable without tying them directly to one interface.
 
+## Notifications and background work
+
+Delivery work is decoupled from requests. Email broadcasts and push campaigns enqueue per-recipient jobs in `notification_outbox` and return immediately; delivery runs in the background with leases, retries and deduplication, so a slow provider cannot time out the request and a duplicate enqueue cannot double-send. See [Notifications and delivery](Notifications-and-delivery).
+
 ## Testing
 
 The integration test suite uses Vitest and lives under `tests/int`.

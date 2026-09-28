@@ -8,26 +8,34 @@ Creating, approving, and publishing are separate actions. A saved draft is not p
 
 ## Resources
 
-Verified members can suggest resources from `/resources`. Suggestions go through review before appearing publicly. Use a clear title, an original source link, and the closest available category. The allowed categories are defined in `spa/shared/resourceHub.js` and `spa/shared/resourceCategories.js`.
+Verified members can suggest resources from `/resources`. Suggestions go through review before appearing publicly. Use a clear title, an original source link, and the closest available category. The categories are staff-editable content in the `content-options` document — change them through the console, not in code.
 
 ## Organisation opportunities
 
 Organisation owners and representatives can post through `/ngo`. Viewer seats cannot edit. An organisation’s first posting is held for review. Later postings can publish immediately once the organisation is trusted; staff can change that status or unpublish a posting.
 
-## Content stored with the code
+## Content documents
 
-Live content is stored through Payload collections. `data/fixtures.json`, the resource catalogue, and `data/wg-sections/` provide public seed and reference material; changing a file does not automatically update the database.
+The repository carries no content. Vocabulary, legal copy, catalogues and course material live as `content-documents` records, fetched through `GET /api/documents/:slug` and edited through the console. Adding or renaming a document is a code change (the consumer decides the slug); editing content is not.
 
-For a file change:
+| Document | Used for |
+| --- | --- |
+| `site` | Public website copy (home, COY, contact, resources pages) |
+| `membership-policy` | Join gate — summary, policy meta and full policy text |
+| `privacy-notice` | Registration and profile privacy text |
+| `registration-options` | Registration vocabularies: regions, genders, nationalities, age bands, affiliations |
+| `content-options` | Event types, resource kinds/categories, team and assignment labels, issue kinds |
+| `membership-course` | Induction course modules, quiz questions and pass score |
+| `directory` | Working-group directory topic labels |
+| `policies` | Policy links and external document references |
+| `library` | Library page copy and sections |
+| `consultation` | Consultation questionnaire — contribution kinds and sections |
+| `onboarding-faq` | Onboarding help content |
+| `self-paced-map`, `wg-onboarding`, `wg-deck-brand` | Working-group onboarding materials |
+| `connect` | Membership contact email shown in registration forms |
 
-1. Find the existing item and keep its stable ID.
-2. Use a reliable public source and check dates and time zones.
-3. Change only the relevant public fields.
-4. Run `node scripts/content/check-content.js`, then the normal contribution checks.
-5. Open a pull request with the source link and a short explanation.
+Server-side validation reads the same documents — the client never trusts its own lists. If a document is absent, endpoints degrade to non-empty checks rather than failing closed on content.
 
-The content check validates `data/fixtures.json` and the working-group list. It does not prove that every external link or deadline is current. Never add private group links, member records, or credentials to a public file.
+Assistant tools use the same live API and read these documents for vocabulary. See [Agent tools](https://github.com/youngo-consitutency/hub/wiki/Agent-tools) before using them, especially for updates that can publish immediately.
 
-Assistant tools use the same live API. See [Agent tools](https://github.com/youngo-consitutency/hub/wiki/Agent-tools) before using them, especially for updates that can publish immediately.
-
-Code references: [content workflow](https://github.com/youngo-consitutency/hub/blob/main/src/lib/content.ts), [public content store](https://github.com/youngo-consitutency/hub/blob/main/src/lib/views.ts), [content validation](https://github.com/youngo-consitutency/hub/blob/main/scripts/content/check-content.js).
+Code references: [content workflow](https://github.com/youngo-consitutency/hub/blob/main/src/lib/content.ts), [document endpoint](https://github.com/youngo-consitutency/hub/blob/main/src/endpoints/public.ts), [document hook](https://github.com/youngo-consitutency/hub/blob/main/spa/src/lib/documents.js).

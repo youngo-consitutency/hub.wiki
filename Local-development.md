@@ -32,6 +32,8 @@ The repository carries no data — content, catalogues and accounts all live in 
 | `npm run migrate` | Apply Payload database migrations |
 | `npm run test:int` | Run API tests against a running, migrated app |
 | `npm run test:e2e` | Run Chromium browser tests |
+| `npm run mcp:content` | Run the content MCP over stdio for assistants |
+| `npm run mcp:content:http` | Run the HTTP content service (default port 8080) |
 
 Install the test browser with `npx playwright install chromium`. Tests create temporary accounts and may change records. Use `TEST_BASE_URL=http://localhost:3001` with a matching server to test on another port. Push tests also need temporary `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` values on the test server. The [CI workflow](https://github.com/youngo-consitutency/hub/blob/main/.github/workflows/verify.yml) shows the complete disposable setup.
 

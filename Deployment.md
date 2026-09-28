@@ -14,6 +14,8 @@ Use the existing `youngo-hub` project in the `mashincar` scope. Its main address
 
 After checks pass, deploy from the linked repository with `vercel deploy --prod --yes --scope mashincar`. A merge does not deploy this project automatically. Verify the address, sign-in and records after deployment.
 
+Preview deployments get `DATABASE_URL` scoped to the preview environment — it points at the dedicated `preview` Neon branch, a copy of the demo dataset, so PR previews boot with working content but never touch production data.
+
 `vercel.json` registers a daily cron (`0 6 * * *`) for `GET /api/cron/notifications-drain`, which retries queued email and push jobs that the post-response drain could not finish. Protect it with `CRON_SECRET`; Vercel attaches the secret automatically. Hobby plans reject sub-daily cron expressions outright — the whole deployment fails at build registration — so keep the schedule daily; the `after()` drain delivers immediately and the cron is only the retry backstop. New environment variables are snapshotted per deployment, so redeploy after adding secrets.
 
 ### Custom domain

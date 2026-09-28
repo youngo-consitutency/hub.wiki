@@ -17,6 +17,7 @@
 - [Configuration](https://github.com/youngo-consitutency/hub/wiki/Configuration)
 - [Demo environments](https://github.com/youngo-consitutency/hub/wiki/Demo-environments)
 - [Deployment](https://github.com/youngo-consitutency/hub/wiki/Deployment)
+- [Notifications and delivery](https://github.com/youngo-consitutency/hub/wiki/Notifications-and-delivery)
 - [Agent tools](https://github.com/youngo-consitutency/hub/wiki/Agent-tools)
 - [Organisation and permissions](https://github.com/youngo-consitutency/hub/wiki/Organisation-and-permissions)
 - [Project maintenance](https://github.com/youngo-consitutency/hub/wiki/Project-maintenance)
