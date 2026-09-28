@@ -37,7 +37,7 @@ sequenceDiagram
 
 ## Accounts and responsibilities
 
-An account identifies a person or organisation. An assignment records a responsibility in a group, team or other body. A working-group contact should be able to manage their own group without gaining access to every other group. The staff console has a separate account collection; a member account labelled admin is not automatically a console account.
+An account identifies a person or organisation. An assignment records a responsibility in a working group, team, platform body or organisation, each identified by a scope type and identifier. A working-group contact should be able to manage their own group without gaining access to every other group, so access checks resolve the assignment's scope rather than any global label. Assignments are created by governed appointment and selection flows and carry an active window — they are not edited directly over the generated API. The staff console has a separate account collection; a member account labelled admin is not automatically a console account.
 
 This UML class diagram shows the main relationships, rather than every database field.
 
@@ -47,6 +47,8 @@ classDiagram
     Assignment "0..*" --> "1" Scope : applies within
     Scope <|-- WorkingGroup
     Scope <|-- Team
+    Scope <|-- Body
+    Scope <|-- Organisation
     Account "1" --> "0..*" DecisionProposal : proposes
     DecisionProposal "1" --> "0..*" DecisionBallot : receives
     Account "1" --> "0..*" FundingRequest : submits
@@ -56,6 +58,8 @@ classDiagram
         membershipTrack
     }
     class Assignment {
+        scopeType
+        scopeId
         role
         status
         startsAt
@@ -95,7 +99,7 @@ Withdrawal, vetoes and accelerated processes have their own rules. A demo outcom
 
 ## Content and assistants
 
-Members can suggest content. Assigned editors prepare it and publishers review it. An assistant’s research must retain sources and a verification caveat. Research responses do not approve, publish or transmit material. Separate proposal tools, where implemented, still require the relevant human review and application steps.
+Members can suggest content. Assigned editors prepare it and publishers review it. Assistant tools reach the Hub through the separate `mcp-content` service, which holds a Hub account credential — never database access — so every agent write passes through the same review queues and audit trail as a human's. An assistant's research must retain sources and a verification caveat. Research responses do not approve, publish or transmit material. Separate proposal tools, where implemented, still require the relevant human review and application steps.
 
 ## The tech stack
 
