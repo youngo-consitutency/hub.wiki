@@ -10,7 +10,12 @@ For an assistant that starts a local process, run from the repository root:
 npm run mcp:content
 ```
 
-For an HTTP connection, deploy `mcp-content/` as a separate Node.js service on your platform of choice (`node server.mjs`, or a container) — keep it off the Hub web process. Locally it can run alongside the app through the `container-dev` compose profile (`docker compose --profile container-dev up mcp`), which installs `mcp-content` dependencies, exposes port 8080 and points `HUB_ORIGIN` at the compose `payload` service. Set `HUB_ORIGIN` explicitly: the client has a default domain that may differ from the website you intend to use. Set a strong `MCP_TOKEN`; connect to `/mcp` using `Authorization: Bearer <MCP_TOKEN>`. The default port is `8080` and health checks use `/healthz`. Prefer the bearer header over token-bearing URLs, which can appear in history and logs.
+For an HTTP connection there are two options:
+
+- **Hosted (current):** the service runs as the Neon Function `hubmcp` on the production branch — `https://br-restless-tree-b5tqnv80-hubmcp.compute.c-7.us-east-2.aws.neon.tech/mcp` with `Authorization: Bearer <MCP_TOKEN>`. The entry point is `mcp-content/function/index.mjs` (Hono + `@hono/mcp` bridge to the same shared server); redeploy with `neon functions deploy hubmcp --src mcp-content/function --env KEY=...`. It signs in to the Hub with the `mcp-agent` account provisioned in the database.
+- **Self-hosted:** deploy `mcp-content/` as a separate Node.js service on your platform of choice (`node server.mjs`, or a container) — keep it off the Hub web process. Locally it can run alongside the app through the `container-dev` compose profile (`docker compose --profile container-dev up mcp`), which installs `mcp-content` dependencies, exposes port 8080 and points `HUB_ORIGIN` at the compose `payload` service.
+
+Set `HUB_ORIGIN` explicitly: the client has a default domain that may differ from the website you intend to use. Set a strong `MCP_TOKEN`; connect to `/mcp` using `Authorization: Bearer <MCP_TOKEN>`. The self-hosted default port is `8080` and health checks use `/healthz`. Prefer the bearer header over token-bearing URLs, which can appear in history and logs. Both entries fall back to `.env.local`/`.env` for credentials when the caller does not inject them.
 
 Keep `MCP_ALLOW_ANONYMOUS` unset; turning it on lets callers use the configured Hub account without authenticating to this service. Never give this service `DATABASE_URL`. Transport auth, anonymous mode and the tools round trip are covered by `tests/int/mcp.int.spec.ts`.
 

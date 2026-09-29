@@ -4,7 +4,7 @@ Deploy the Next.js/Payload app from the repository root. Confirm the intended pr
 
 The checked-in `Dockerfile` produces a standalone build (`STANDALONE_BUILD=1`); `docker-compose.yml` runs the app with a local PostgreSQL service. On any host, run `npm run migrate` before the new release serves traffic, start with `npm start`, and point the health check at `/healthz`.
 
-Set `DATABASE_URL`, `PAYLOAD_SECRET`, `APP_BASE_URL`, and `APP_ORIGIN`. Keep the HTTP content MCP as a separate service.
+Set `DATABASE_URL`, `PAYLOAD_SECRET`, and `APP_BASE_URL`. Keep the HTTP content MCP as a separate service (the deployed instance is the `hubmcp` Neon Function on the production branch — see [Agent tools](Agent-tools)).
 
 ## Vercel
 
@@ -14,15 +14,15 @@ Use the existing `youngo-hub` project in the `mashincar` scope. Its main address
 
 After checks pass, deploy from the linked repository with `vercel deploy --prod --yes --scope mashincar`. A merge does not deploy this project automatically. Verify the address, sign-in and records after deployment.
 
-Preview deployments get `DATABASE_URL` scoped to the preview environment — it points at the dedicated `preview` Neon branch, a copy of the demo dataset, so PR previews boot with working content but never touch production data.
+Preview deployments get `DATABASE_URL` scoped to the preview environment — it points at the dedicated `preview` Neon branch, a copy of the demo dataset, so PR previews boot with working content but never touch production data. In addition the `Neon preview branch` workflow gives every pull request its own `pr-<number>` Neon branch and applies migrations to it, using the `NEON_API_KEY` secret and `NEON_PROJECT_ID` repository variable; the branch is deleted when the pull request closes.
 
 `vercel.json` registers a daily cron (`0 6 * * *`) for `GET /api/cron/notifications-drain`, which retries queued email and push jobs that the post-response drain could not finish. Protect it with `CRON_SECRET`; Vercel attaches the secret automatically. Hobby plans reject sub-daily cron expressions outright — the whole deployment fails at build registration — so keep the schedule daily; the `after()` drain delivers immediately and the cron is only the retry backstop. New environment variables are snapshotted per deployment, so redeploy after adding secrets.
 
 ### Custom domain
 
-In the project's **Settings → Domains**, add the domain you control, such as `youngohub.org`, and optionally `www.youngohub.org`. Copy the exact DNS records Vercel supplies into your existing DNS provider. Choose one main address and redirect the other to it. Vercel issues HTTPS certificates after verification.
+`youngohub.org` and `www.youngohub.org` are assigned to the `youngo-hub` project (Vercel → Settings → Domains). The registrar still needs the DNS records Vercel supplies — `A youngohub.org → 76.76.21.21` (apex) and `A www.youngohub.org → 76.76.21.21` or a `CNAME www → cname.vercel-dns.com`; delegating nameservers to `ns1/ns2.vercel-dns.com` also works. Vercel issues the HTTPS certificate after verification. The former Railway deployment is retired — nothing in this repository deploys there.
 
-Set `APP_BASE_URL` and `APP_ORIGIN` to the new main HTTPS address and redeploy so sign-in and generated links use it. Adding a domain alone does not change these application settings. See [Vercel's domain guide](https://vercel.com/docs/domains/set-up-custom-domain).
+`APP_BASE_URL` is already `https://youngohub.org` in production, so generated links stay correct when DNS flips. Preview deployments leave `APP_BASE_URL` unset and resolve `VERCEL_BRANCH_URL`/`VERCEL_URL` automatically, so links generated on previews point at the preview. See [Vercel's domain guide](https://vercel.com/docs/domains/set-up-custom-domain).
 
 ## Release checks
 
