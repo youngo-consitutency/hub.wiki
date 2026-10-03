@@ -1,36 +1,70 @@
-Keep credentials in your local environment or deployment service’s secret settings. Never commit them or put them in the wiki.
+# Configuration
 
-## Application
+Every knob the Hub has is an environment variable, read at boot from `.env.local` (locally) or the host's env (deployed). This page is the reference: what each one does, what happens when it's absent, and which ones are secrets in the "rotate if exposed" sense.
 
-| Setting | Purpose |
-| --- | --- |
-| `DATABASE_URL` | Required PostgreSQL connection for this app’s schema |
-| `PAYLOAD_SECRET` | Stable secret for Payload authentication |
-| `APP_BASE_URL` | Public URL used in links and application requests |
-| `HUB_DEMO_MODE=true` | Suppress application email and push delivery in an isolated demo |
-| `NEXT_PUBLIC_HUB_DEMO=true` | Show the demo notice; set before building |
-| `PORT` | Next.js server port; default 3000 or the host-provided port |
-| `STANDALONE_BUILD=1` | Enable standalone output for Docker; omit for Vercel and `next start` |
-| `SENTRY_DSN` | Server and edge error tracking; the SDK stays disabled without it |
-| `NEXT_PUBLIC_SENTRY_DSN` | Browser error tracking for the member interface |
-| `CRON_SECRET` | Bearer token for `GET /api/cron/notifications-drain`, the scheduled notification-queue backstop |
+## Required to boot
 
-Sentry events pass through a shared `beforeSend` scrubber that removes authorisation headers, cookies, passwords, tokens, and member-identifying fields; user context is reduced to the account id and tracing is disabled. Set the DSN values only in the environment that should report errors.
+| Variable | Purpose | Notes |
+|---|---|---|
+| `DATABASE_URL` | PostgreSQL connection string | Local: `postgres://postgres:postgres@localhost:5433/youngo_dev`. Deployed: the Neon pooled connection string |
+| `PAYLOAD_SECRET` | Signs sessions and encrypts tokens | Any long random string. Losing it invalidates every session |
+| `APP_BASE_URL` | Canonical origin for links in mail, feeds | e.g. `https://hub.youngo.example` |
 
-Use separate databases and credentials for local work, previews, staging, and production. The former Express `READ_ONLY_PREVIEW`, `LOCAL_DEMO`, and admin-bootstrap settings do not establish protections in this application.
+Payload refuses to start without the first two. `APP_BASE_URL` falls back to the request origin where it can, but mail links need the real value or they point at `localhost`.
 
 ## Email
 
-Configure `SMTP_URL`, or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_SECURE`. Set `EMAIL_FROM` to the approved sender; `VAPID_SUBJECT` falls back to `mailto:EMAIL_FROM` when unset. Use a test relay for staging. `EMAIL_RECIPIENT_ALLOWLIST` restricts delivery to a comma-separated list of recipient addresses — set it in staging and demo environments so real addresses never receive test mail. SMTP connections carry connect, greeting, and socket timeouts.
+| Variable | Purpose |
+|---|---|
+| `SMTP_URL` | Full connection string — the one-shot alternative to the parts below |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_SECURE` `SMTP_USER` `SMTP_PASS` | Server settings when not using `SMTP_URL` |
+| `EMAIL_FROM` | The From: address members see |
+| `EMAIL_RECIPIENT_ALLOWLIST` | Comma-separated allowlist — **set this on staging/preview** so test mail never reaches real members |
+| `EMAIL_UNSUBSCRIBE_SECRET` | Signs category-unsubscribe links |
 
-Bulk sends are queued in the `notification_outbox` table and delivered asynchronously: the API returns `202` with a tracking id, `after()` drains the batch after the response, and the cron endpoint retries leased or failed jobs with backoff. `EMAIL_UNSUBSCRIBE_SECRET` signs unsubscribe links; `EMAIL_WEBHOOK_SECRET` protects delivery-event requests. Verify every account-email and notification flow before enabling real delivery.
+Without SMTP the outbox simply queues — nothing is lost, and `/api/member/admin/notifications/outbox` shows the backlog.
 
-## Push notifications
+## Web push
 
-The server needs `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT`. The app supplies the public key through its API. Keep the private key server-side. Broadcast sends share the `notification_outbox` queue with email and run asynchronously; expired endpoints are pruned by the background delivery task. CI generates temporary keys without sending notifications.
+| Variable | Purpose |
+|---|---|
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | The VAPID keypair — generate with `node scripts/setup/generate-vapid-keys.mjs` |
+| `VAPID_SUBJECT` | A `mailto:` contact for push providers |
 
-## Content service
+## Agent MCP service
 
-The separate service needs `HUB_ORIGIN`, Hub account credentials, and `MCP_TOKEN`. Never give it `DATABASE_URL`. See [Agent tools](https://github.com/youngo-consitutency/hub/wiki/Agent-tools).
+| Variable | Purpose |
+|---|---|
+| `HUB_TOKEN` | Bearer token for a Hub account — the identity agents act under |
+| `HUB_EMAIL` / `HUB_PASSWORD` | Alternative to `HUB_TOKEN`: the MCP logs in for a session |
+| `MCP_TOKEN` | Bearer token the *MCP service itself* requires from its callers |
+| `MCP_ALLOW_ANONYMOUS` | `1` permits unauthenticated MCP calls — local development only |
+| `MCP_BASE_URL` | Where the MCP finds the Hub API (default `http://localhost:3000`) |
 
-Code references: [app configuration](https://github.com/youngo-consitutency/hub/blob/main/src/payload.config.ts), [email transport](https://github.com/youngo-consitutency/hub/blob/main/src/lib/email.ts), [notifications](https://github.com/youngo-consitutency/hub/blob/main/src/lib/notifications.ts), [notification drain](https://github.com/youngo-consitutency/hub/blob/main/src/endpoints/notifications.ts), [error scrubber](https://github.com/youngo-consitutency/hub/blob/main/src/lib/sentry.ts).
+The bright-line rule: the MCP gets `HUB_TOKEN`, never `DATABASE_URL`. It is an API client; giving it the database defeats the entire isolation.
+
+## Operational flags
+
+| Variable | Purpose |
+|---|---|
+| `HUB_DEMO_MODE` | Marks an environment as demo — surfaced in the UI so nobody mistakes demo content for real governance |
+| `HUB_DISABLE_RATE_LIMIT` | Turns off throttles — test environments only |
+| `PRINT_ADMIN_RESET_URLS` | Emergency opt-in: lets provisioning print a reset URL for a **newly created** bootstrap admin. Routine deploys never print reset URLs |
+| `SENTRY_DSN` | Error reporting. Scrubbed server-side — see the note below |
+| `VERCEL_URL` / `VERCEL_BRANCH_URL` | Set by Vercel; used to derive the deployment's own origin |
+
+## Sentry and privacy
+
+`SENTRY_DSN` is optional and the Sentry config is defensive by default: `sendDefaultPii` off, request data filtered server-side before events leave. The rule that matters for reviewers is that member data does not get logged or shipped to Sentry — check `src/lib/sentry.ts` when you touch error paths.
+
+## CI/CD variables
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `NEON_PROJECT_ID` | GitHub `vars` | The Neon project preview branches attach to |
+| `NEON_API_KEY` | GitHub `secrets` | Authorises `neonctl` to create/delete `pr-*` branches |
+| Vercel envs | Vercel dashboard | `DATABASE_URL` (preview+prod), `PAYLOAD_SECRET`, `APP_BASE_URL` |
+
+## The one rule
+
+Everything above lives in env, never in source. The repository carries zero configuration values that are secrets, and `.env*` files are gitignored. If you catch yourself about to hard-code a value "just for now" — that moment is the whole reason this page exists.

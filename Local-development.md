@@ -1,47 +1,87 @@
-## Setup
+# Local development
 
-Use Node.js 22.13 or later in the Node 22 series, or Node 24, with PostgreSQL. `nvm install` and `nvm use` select `.nvmrc`.
+This page takes a fresh machine to a running Hub in about fifteen minutes. It assumes Node 22+ (the CI matrix tests 22 and 24), Docker for Postgres, and a checkout of the repository.
 
-```sh
-git clone https://github.com/youngo-consitutency/hub.git
-cd hub
-npm ci
-createdb youngo_dev
-export DATABASE_URL='postgres://localhost:5432/youngo_dev'
-export PAYLOAD_SECRET="$(openssl rand -hex 32)"
-npm run migrate
-npm run dev
+## Get the database running
+
+The repo expects PostgreSQL on port `5433` — deliberately not the default `5432`, so a host Postgres doesn't collide with it:
+
+```bash
+docker run -d --name youngo-pg \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=youngo_dev \
+  -p 5433:5432 postgres:16
 ```
 
-Open <http://localhost:3000>. Keep the local secret stable between sessions. Set the connection string for your local PostgreSQL account. The application has no database-free fixture mode.
+## Configure the environment
 
-## Database
+Create `.env.local` (gitignored — never commit it):
 
-Use a fresh database for Payload. Its schema is separate from the former Express schema; a successful fresh-database migration does not import existing member data.
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5433/youngo_dev
+PAYLOAD_SECRET=<any long random string>
+APP_BASE_URL=http://localhost:3000
+# Optional: SMTP_*, VAPID_* for mail/push, SENTRY_DSN for error reporting
+```
 
-The repository carries no data — content, catalogues and accounts all live in the database. `npm run seed` only provisions a Payload console login when `CONSOLE_EMAIL` and `CONSOLE_PASSWORD` are set. Tests provision their own accounts and content with random credentials. Manage content through `/console`; never point test commands at a live member database.
+Generate VAPID keys if you want push locally: `node scripts/setup/generate-vapid-keys.mjs`.
 
-## Commands
+## Install, migrate, seed
+
+```bash
+npm install
+npm run migrate     # applies the full migration chain to the empty DB
+npm run seed        # provisions baseline structure — no fabricated members
+npm run dev         # http://localhost:3000
+```
+
+`npm run seed` creates the scaffolding a fresh deployment needs (policy structure, baseline records) — it does **not** invent people. The repository carries no member data; test accounts are created by the test harness or provisioned against a specific environment. See [[Data and migrations]] for why.
+
+If `npm run dev` misbehaves after dependency or generated-type changes, `npm run devsafe` clears `.next` first.
+
+## Verify the setup
+
+```bash
+npm run lint        # eslint — 0 errors expected; warnings are known debt
+npm run build       # production build; also runs type generation
+```
+
+## The test suites
+
+Two suites, both needing the dev server and the migrated database:
+
+```bash
+npm run test:int    # vitest — integration specs against the running app
+npm run test:e2e    # playwright — browser flows
+```
+
+Tests provision their own accounts and content, so they can run against a dev database without leaving residue you care about. Watch out for the login rate limiter: after several failed or rapid test runs it will start refusing logins — restarting `npm run dev` clears the in-memory budget. [[Testing]] covers the suites in depth.
+
+## Regenerating types and the import map
+
+Payload generates TypeScript types from the collections:
+
+```bash
+npm run generate:types       # refresh src/payload-types.ts after schema changes
+npm run generate:importmap   # refresh the Payload import map
+```
+
+CI checks that committed types match the schema — if you changed a collection and forgot `generate:types`, the drift check will catch it.
+
+## Everyday commands
 
 | Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the development app on port 3000 |
-| `npm run check` | Lint and build, including type checks |
-| `npm run build` | Build the Next.js application |
-| `npm start` | Serve the built app |
-| `npm run migrate` | Apply Payload database migrations |
-| `npm run test:int` | Run API tests against a running, migrated app |
-| `npm run test:e2e` | Run Chromium browser tests |
-| `npm run mcp:content` | Run the content MCP over stdio for assistants |
-| `npm run mcp:content:http` | Run the HTTP content service (default port 8080) |
-| `docker compose --profile container-dev up mcp` | Run the hosted MCP connector in a container alongside the app |
+|---|---|
+| `npm run dev` / `devsafe` | Dev server / dev server after clearing `.next` |
+| `npm run migrate` | Apply pending migrations |
+| `npm run seed` | Provision baseline structure |
+| `npm run lint` | ESLint across the repo |
+| `npm run format` / `format:check` | Prettier write / check |
+| `npm run build` | Production build + typecheck |
+| `npm run test:int` / `test:e2e` | Integration / browser suites |
 
-Install the test browser with `npx playwright install chromium`. Tests create temporary accounts and may change records. Use `TEST_BASE_URL=http://localhost:3001` with a matching server to test on another port. Push tests also need temporary `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` values on the test server. The [CI workflow](https://github.com/youngo-consitutency/hub/blob/main/.github/workflows/verify.yml) shows the complete disposable setup.
+## Common setup failures
 
-## Troubleshooting
-
-- Missing packages: run `npm ci` with development dependencies enabled.
-- Database errors: check the local connection and run migrations before seeding.
-- Sign-in failures: check the correct account collection, stable secret, and seeded account state.
-- Empty negotiation pages: not all private demo material is included in a public clone.
-- A locked workspace: check verification, onboarding, and assigned responsibilities.
+- **`ECONNREFUSED 5433`** — the Docker container isn't running: `docker start youngo-pg`.
+- **Migrations fail partway** — check `DATABASE_URL` points at the database you think it does; the chain is designed to run top-to-bottom on an empty schema.
+- **`PAYLOAD_SECRET` missing** — Payload refuses to start without it.
+- **Ports 3000/18080 taken** — a previous dev server or the MCP smoke server is still alive.

@@ -1,41 +1,42 @@
-Use the website’s editing tools where they exist. They keep permissions, review, and change records together.
+# Content and publishing
 
-## Events and announcements
+Everything the Hub publishes — a page, an announcement, an opportunity, a resource entry — passes through the same pipeline: drafted by someone, reviewed by someone else, then released. There are no shortcuts around the review stage, and that is the point. The pipeline exists so that a compromised credential, an over-eager agent, or an honest mistake cannot put content on the public site unobserved.
 
-A content editor prepares a draft in **Content Studio** at `/staff/content` and submits it for review. A different authorised publisher reviews it before publication. If changes are requested, update the draft and resubmit it.
+## The pipeline
 
-Creating, approving, and publishing are separate actions. A saved draft is not public. Check the published page after a change.
+```mermaid
+stateDiagram-v2
+    [*] --> Draft: create_content_draft
+    Draft --> InReview: submit_content_draft
+    InReview --> Draft: review sends back
+    InReview --> Approved: review_content_draft
+    Approved --> Published: publish_content_draft
+    Published --> Unpublished: unpublish_content
+    Unpublished --> [*]
+```
 
-## Resources
+A `content_drafts` row holds the working copy; the published artefact lives in `content_documents`. Separating the two means the public site only ever reads finished material — there is no "half-edited page accidentally visible" state, because the published collection never contains drafts.
 
-Verified members can suggest resources from `/resources`. Suggestions go through review before appearing publicly. Use a clear title, an original source link, and the closest available category. The categories are staff-editable content in the `content-options` document — change them through the console, not in code.
+## Who can do what
 
-## Organisation opportunities
+The roles in the pipeline map to authority records, not to a special content permission:
 
-Organisation owners and representatives can post through `/ngo`. Viewer seats cannot edit. An organisation’s first posting is held for review. Later postings can publish immediately once the organisation is trusted; staff can change that status or unpublish a posting.
+- **Drafting** — a member capability; agents get it through the same route.
+- **Reviewing** — the `review_content_draft` step needs a reviewer capability scoped to the relevant context.
+- **Publishing** — a further step, so the person who approves is not necessarily the one who ships.
 
-## Content documents
+The MCP agent tools use this exact pipeline — `create_content_draft`, `submit_content_draft`, `review_content_draft`, `publish_content_draft` are the same calls the member interface makes. An agent cannot publish its own draft past a human reviewer, because the capability check does not know or care that the caller is a machine.
 
-The repository carries no content. Vocabulary, legal copy, catalogues and course material live as `content-documents` records, fetched through `GET /api/documents/:slug` and edited through the console. Adding or renaming a document is a code change (the consumer decides the slug); editing content is not.
+## Resources and attribution
 
-| Document | Used for |
-| --- | --- |
-| `site` | Public website copy (home, COY, contact, resources pages) |
-| `membership-policy` | Join gate — summary, policy meta and full policy text |
-| `privacy-notice` | Registration and profile privacy text |
-| `registration-options` | Registration vocabularies: regions, genders, nationalities, age bands, affiliations |
-| `content-options` | Event types, resource kinds/categories, team and assignment labels, issue kinds |
-| `membership-course` | Induction course modules, quiz questions and pass score |
-| `directory` | Working-group directory topic labels |
-| `policies` | Policy links and external document references |
-| `library` | Library page copy and sections |
-| `consultation` | Consultation questionnaire — contribution kinds and sections |
-| `onboarding-faq` | Onboarding help content |
-| `self-paced-map`, `wg-onboarding`, `wg-deck-brand` | Working-group onboarding materials |
-| `connect` | Membership contact email shown in registration forms |
+The resource collection mirrors material from external sources while keeping its provenance: original attribution, review status, and source are retained on the record. Inclusion in the collection is a mirror, not an endorsement — a distinction the interface states outright rather than leaving implied.
 
-Server-side validation reads the same documents — the client never trusts its own lists. If a document is absent, endpoints degrade to non-empty checks rather than failing closed on content.
+## Opportunities
 
-Assistant tools use the same live API and read these documents for vocabulary. See [Agent tools](https://github.com/youngo-consitutency/hub/wiki/Agent-tools) before using them, especially for updates that can publish immediately.
+Opportunities follow the pipeline with a review queue of their own: submit → `list_opportunity_review` → `review_opportunity`. Members see their own submissions' state; organisations see theirs through their org context. Withdrawing (`withdraw_opportunity`) is a first-class transition, not a delete — the record of what was offered and when stays in the audit trail.
 
-Code references: [content workflow](https://github.com/youngo-consitutency/hub/blob/main/src/lib/content.ts), [document endpoint](https://github.com/youngo-consitutency/hub/blob/main/src/endpoints/public.ts), [document hook](https://github.com/youngo-consitutency/hub/blob/main/spa/src/lib/documents.js).
+## Practical notes
+
+- **`update_content` can patch a live document** — either straight through (with the right capability) or by routing the change back into the draft pipeline. Prefer the pipeline when the change is substantive; apply-now exists for typos and metadata.
+- **Drafts are versioned**, so review happens against a specific version — approving a draft, then editing it, requires re-review. This is what prevents the "approved then quietly changed" failure mode.
+- **The audit trail records every transition**, so "who published this" is always answerable.

@@ -1,39 +1,28 @@
-A demo is a running Hub with fictional accounts and records stored in a separate hosted database. It uses the normal sign-in, API and permission checks.
+# Demo environments
 
-The current [hosted demo](https://youngo-hub.vercel.app) uses the original `youngo-hub` Vercel project. Its production address serves fictional data from an isolated Neon branch; a separate Vercel project is unnecessary.
+The hosted demo exists to show the platform to people who can't or shouldn't see production — funders, partner constituencies, new members evaluating the Hub before joining. It runs the same code as production with two deliberate differences: `HUB_DEMO_MODE` is set, and its database holds a generated population rather than real members.
 
-## Isolation
+## The population rule
 
-Create an empty database with the current schema. For Neon, a **schema-only branch** copies the structure without copying member records. An ordinary branch may copy data too, so it is not equivalent.
+The demo's people, organisations and records are generated **into its database** by provisioning scripts — never committed to the repository, never embedded in seed files. This is the same rule the rest of the project lives by, applied to the environment that most tempts people to break it. When you refresh the demo cast, you run a script against the demo database; you do not add a fixture.
 
-Confirm the target host and verify that account and content tables are empty before importing anything. Never seed the live member database. Do not run initial migrations again against a schema-only copy that already contains the tables.
+The corollary: if the demo needs new scenario data, write or extend the provisioning script so it *generates* the scenario. "Check in a SQL dump" is not an option.
 
-## Configuration
+## What demo mode does
 
-| Setting | Demo value |
-| --- | --- |
-| `DATABASE_URL` | The isolated demo database connection |
-| `PAYLOAD_SECRET` | A separate, stable random secret |
-| `APP_BASE_URL` | The demo deployment URL |
-| `HUB_DEMO_MODE` | `true`; suppresses application email and push delivery |
-| `NEXT_PUBLIC_HUB_DEMO` | `true` at build time; shows the demo notice |
+- The interface marks the deployment visibly as a demo, so a screenshot of an "adopted" motion there cannot be mistaken for a real YOUNGO decision.
+- Mail respects `EMAIL_RECIPIENT_ALLOWLIST`, so demo notifications stay inside the demo.
+- Provisioning scripts may provision accounts and content freely — the guardrails are `HUB_DEMO_MODE` plus the allowlist, not a read-only database.
 
-Do not supply real mail, push or external-service credentials. The banner is a notice, not a permission boundary. Setting only the banner flag does not disable delivery.
+## Refreshing the demo
 
-## Accounts and records
+```bash
+DATABASE_URL=<demo connection string> npx tsx scripts/seed.ts
+# plus whatever scenario provisioning the demo currently uses
+```
 
-Keep fictional identities, passwords and content in a private file outside the repository. Use reserved addresses such as `example.invalid`, label the environment clearly and use unrelated fictional names. Keep a manifest of imported record IDs so the dataset can be maintained without deleting unrelated records.
+Confirm the target before running anything — the same command pointed at production by mistake is exactly the accident the env-var discipline exists to prevent. `echo $DATABASE_URL` first; make it a habit.
 
-Provision accounts through Payload so passwords are hashed normally. The `scripts/lib/accountSpec.ts` helper also creates scoped assignments and induction progress; drive it from a throwaway script or `payload.create` calls in a controlled provisioning script. `npm run seed` only creates a Payload console login when `CONSOLE_EMAIL` and `CONSOLE_PASSWORD` are set — it never creates member accounts or content.
+## Preview deployments as demos
 
-Load content through the authorised server tools or Payload’s Local API against the confirmed demo database. The Local API can bypass access checks, so it belongs in a controlled provisioning script, never a public endpoint or a browser bundle.
-
-Include public events and resources, group assignments, proposals at different stages, an election and operational requests. The interface should still show honest empty, loading, error and access-denied states when records or permissions are absent.
-
-## Verification and maintenance
-
-Check sign-in with a normal member, a scoped contact and a reviewer. Confirm that a member cannot reach another role’s restricted actions, that public feeds omit private links and that no email or push message leaves the environment.
-
-Keep credentials out of public documentation, screenshots and issue comments. Rotate shared demo passwords when access changes. Demo records do not prove a real election, policy approval or funding transfer has happened.
-
-Refresh dates deliberately before demonstrations. Do not make old events appear current by silently shifting them in the interface.
+The per-PR Neon-branch previews are disposable demos — they exist for review, seeded by `neon-preview.yml`, and are destroyed on merge. Use them for "does this change feel right" questions; use the hosted demo for "show someone the platform".

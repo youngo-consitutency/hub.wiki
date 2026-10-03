@@ -1,35 +1,72 @@
-Deploy the Next.js/Payload app from the repository root. Confirm the intended project, database, environment, and commit before deployment.
+# Deployment
 
-## Containers and other hosts
+The Hub deploys to Vercel with its database on Neon, and every pull request gets a live preview with its own isolated database branch. This page covers the pipeline end to end — what deploys where, what the preview actually proves, and the runbook for the things that go wrong.
 
-The checked-in `Dockerfile` produces a standalone build (`STANDALONE_BUILD=1`); `docker-compose.yml` runs the app with a local PostgreSQL service. On any host, run `npm run migrate` before the new release serves traffic, start with `npm start`, and point the health check at `/healthz`.
+## The topology
 
-Set `DATABASE_URL`, `PAYLOAD_SECRET`, and `APP_BASE_URL`. Keep the HTTP content MCP as a separate service (the deployed instance is the `hubmcp` Neon Function on the production branch — see [Agent tools](Agent-tools)).
+```mermaid
+flowchart TB
+    subgraph GitHub
+        PR[Pull request]
+        Main[main branch]
+    end
 
-## Vercel
+    subgraph CI["GitHub Actions"]
+        Verify["verify.yml<br/>lint · build · tests · MCP smoke · types drift"]
+        NeonPrev["neon-preview.yml<br/>branch pr-N · migrate · seed"]
+    end
 
-Use the Next.js framework and repository root. The former Express `vercel.json` entry point has been removed. Leave `STANDALONE_BUILD` unset.
+    subgraph Vercel
+        Preview["Preview deployment<br/>per-PR URL"]
+        Prod["Production<br/>youngo-hub.vercel.app"]
+    end
 
-Use the existing `youngo-hub` project in the `mashincar` scope. Its main address is [youngo-hub.vercel.app](https://youngo-hub.vercel.app). The production environment currently uses an isolated Neon database of fictional demo accounts and content, with delivery disabled. Do not create another project or seed the former member database.
+    subgraph Neon["Neon"]
+        PRBranch["pr-N branch<br/>(schema + seeded data)"]
+        ProdBranch["production branch"]
+    end
 
-After checks pass, deploy from the linked repository with `vercel deploy --prod --yes --scope mashincar`. A merge does not deploy this project automatically. Verify the address, sign-in and records after deployment.
+    PR --> Verify & NeonPrev
+    NeonPrev --> PRBranch --> Preview
+    Verify --> Preview
+    Main --> Prod --> ProdBranch
+```
 
-Preview deployments get `DATABASE_URL` scoped to the preview environment — it points at the dedicated `preview` Neon branch, a copy of the demo dataset, so PR previews boot with working content but never touch production data. In addition the `Neon preview branch` workflow gives every pull request its own `pr-<number>` Neon branch and applies migrations to it, using the `NEON_API_KEY` secret and `NEON_PROJECT_ID` repository variable; the branch is deleted when the pull request closes.
+Two things run on every PR in parallel: `verify.yml` proves the code (lint, build, integration tests on a Docker Postgres, the MCP handshake, a types-drift check that committed `payload-types.ts` matches the collections), and `neon-preview.yml` proves the schema against the real Neon stack — it creates a `pr-<number>` branch, runs `npm run migrate`, and hands the preview deployment its own database.
 
-`vercel.json` registers a daily cron (`0 6 * * *`) for `GET /api/cron/notifications-drain`, which retries queued email and push jobs that the post-response drain could not finish. Protect it with `CRON_SECRET`; Vercel attaches the secret automatically. Hobby plans reject sub-daily cron expressions outright — the whole deployment fails at build registration — so keep the schedule daily; the `after()` drain delivers immediately and the cron is only the retry backstop. New environment variables are snapshotted per deployment, so redeploy after adding secrets.
+## The preview contract
 
-### Custom domain
+A preview is only as useful as its isolation, and the pipeline is built to provide it:
 
-`youngohub.org` and `www.youngohub.org` are assigned to the `youngo-hub` project (Vercel → Settings → Domains). The registrar still needs the DNS records Vercel supplies — `A youngohub.org → 76.76.21.21` (apex) and `A www.youngohub.org → 76.76.21.21` or a `CNAME www → cname.vercel-dns.com`; delegating nameservers to `ns1/ns2.vercel-dns.com` also works. Vercel issues the HTTPS certificate after verification. The former Railway deployment is retired — nothing in this repository deploys there.
+- **Its own Neon branch** — migrations run against a copy of the schema, so a breaking migration fails in CI rather than on the shared preview.
+- **`EMAIL_RECIPIENT_ALLOWLIST` set** — preview environments can send mail, but only to a defined list, so a test notification never reaches a real member.
+- **`HUB_DEMO_MODE` on** — the UI marks the deployment as demo so nobody mistakes seeded content for real governance.
+- The branch is torn down when the PR closes (`pull_request.closed` → cleanup job), so previews don't leak databases.
 
-`APP_BASE_URL` is already `https://youngohub.org` in production, so generated links stay correct when DNS flips. Preview deployments leave `APP_BASE_URL` unset and resolve `VERCEL_BRANCH_URL`/`VERCEL_URL` automatically, so links generated on previews point at the preview. See [Vercel's domain guide](https://vercel.com/docs/domains/set-up-custom-domain).
+## Deploying to production
 
-## Release checks
+Production is the `main` branch on the existing Vercel `youngo-hub` project — do not create a second Vercel project. Migrations run as part of the deploy flow against the production Neon branch. The ordering that keeps deploys safe:
 
-The Payload schema is separate from the former Express database. Verify any member-data transfer in staging, back up the source, test restoration, and record a rollback plan. Do not seed a member database.
+1. Merge to `main` — Vercel builds and deploys.
+2. `npm run migrate` against the production `DATABASE_URL` — either via the deploy hook or manually with `payload migrate` pointed at production.
+3. Verify `/api/` health and spot-check a real flow.
 
-Check sign-in, member and staff flows, permission boundaries, mail, and migration results. `/healthz` only confirms that the process responds; it does not test the database. CI’s `Pre-production smoke` job builds the app, starts it against a disposable database, and exercises `/healthz`, the auth gate, login, and an authenticated member read before a merge can pass.
+Migrations are designed to be backwards-compatible within a deploy — schema changes that would break the currently-running code should be split across deploys (expand first, contract after the code using the old shape is gone). This is the standard expand-and-contract discipline; the migration history shows it in practice.
 
-Record the deployed commit and database changes. Reverting application code does not automatically undo a schema change.
+## The runbook
 
-Code references: [Dockerfile](https://github.com/youngo-consitutency/hub/blob/main/Dockerfile), [cron and headers](https://github.com/youngo-consitutency/hub/blob/main/vercel.json), [migrations](https://github.com/youngo-consitutency/hub/tree/main/src/db/migrations), [Next.js configuration](https://github.com/youngo-consitutency/hub/blob/main/next.config.ts).
+**Preview database is stale or broken.** Close and reopen the PR — the cleanup/recreate cycle gives it a fresh branch. Or `neonctl branches delete pr-N` and push an empty commit.
+
+**A migration failed partway.** Migrations run in a transaction where possible, so a failure usually leaves the database untouched. Check `payload_migrations` for what applied, fix the file, re-run `npm run migrate`.
+
+**Notifications aren't arriving in preview.** Check the outbox endpoint first — rows in `queued` mean the cron drain isn't firing (Vercel cron needs to be configured per environment); rows in `failed` carry the SMTP error.
+
+**A member lost access after deploy.** Almost always a record whose `ends_at` passed, or a migration that changed role strings — check `unmappedRecords` in their access profile.
+
+**Rollback.** Vercel keeps previous deployments — promote the last good one from the dashboard. If a migration already ran, roll back code first, then assess whether the migration's `down()` needs to run; `down` scripts are maintained precisely for this case.
+
+## Invariants worth restating
+
+- One Vercel project, one production Neon project — preview isolation is per-branch, not per-service.
+- The MCP content service deploys separately (it's a separate process, not part of the Next.js app) with its own `MCP_TOKEN`.
+- No deploy step prints secrets or reset URLs — `PRINT_ADMIN_RESET_URLS` is an emergency opt-in for bootstrap only.

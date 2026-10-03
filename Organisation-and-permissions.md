@@ -1,54 +1,135 @@
-These are the intended role boundaries. The current code includes scoped assignments, decision and election workflows, operational requests and generated-API protections; each sensitive flow still needs verification against the applicable policy. Keep constituency mandates, Hub account access, and technical ownership separate.
+# Organisation and permissions
 
-## Constituency structure
+Everything the Hub knows about who may do what lives in one table. This chapter is the reference for that table — `authority_records` — and for the engine that turns its rows into permissions. If you are changing anything that touches access control, read this first.
 
-Use the existing YOUNGO bodies: Council, Focal Points, the Global Coordination Team, operational teams, working groups, and their taskforces. Confirm each mandate through the relevant constituency process; a software role does not create one.
+## Accounts, organisations and scopes
 
-Record each appointment with the person, body, responsibility, approving authority, evidence, start date, and end date. A person can hold several scoped appointments. Ending an appointment should remove only the access it granted.
+An **account** is a row in `accounts`: a person, or the technical identity of an organisation. It holds sign-in credentials, membership status and profile details — but conspicuously little authority. The `role` column on an account distinguishes entity kind and technical administration only; it grants no constituency power on its own. A title without a record is decoration.
 
-## Hub access
+The things authority can apply *to* are the **scopes**:
 
-| Responsibility | Access to grant | Boundary |
-| --- | --- | --- |
-| Public visitor | Published events, resources, and public information | No private contacts or member records |
-| Member | Own profile, permitted workspaces, and contribution tools | No access to other members’ registration details |
-| Working-group contact | Manage their assigned group and its onboarding | No authority over other groups or global account roles |
-| Membership Team | Review applications, renewals, and appeals | Sensitive registration fields only where needed for the case |
-| Content editor | Prepare and revise drafts | Cannot approve their own work or publish by default |
-| Content publisher | Review and publish permitted content | Approval belongs to an exact version and a different author |
-| Partner organisation representative | Manage their organisation’s postings and seats | No global membership access; viewer seats cannot edit |
-| Negotiation contributor or reviewer | Work on named tracks or projects | Drafting, review, application, endorsement, and transmission remain separate |
-| Technical administrator | Maintain accounts, configuration, and incident recovery | Small named group; record privileged changes |
-| Assistant or service account | Specific task, records, and actions | Expiry, revocation, audit records, and human approval where required |
+| Scope | Examples |
+|---|---|
+| `platform` | The constituency itself — global focal points, safeguarding officers |
+| `body` | Governance bodies — the Council, the Secretariat, the steering group |
+| `working_group` | Thematic working groups |
+| `organisation` | Member and partner organisations |
+| `negotiation_track` | UNFCCC negotiation tracks |
+| `team` | Operational teams |
 
-Membership status determines basic eligibility. Appointments grant additional actions for a particular group or project. Neither a job title nor a hidden button is an access check.
+A scope is what keeps authority local. "Contact point" means nothing until you know *which* group, and the same person can hold entirely different records in different scopes simultaneously — contact point of one working group, ordinary member of another, liaison to a body, representative of their organisation.
 
-Require access checks on the server for every read and change, including bulk actions, exports, file downloads, generated REST routes, and GraphQL. Derive the acting account from the session. Protect roles, assignments, approval status, and private fields from direct client edits. Public responses should select allowed fields explicitly.
+## The authority record
 
-For Payload, collection and field rules must protect its generated APIs as well as the custom Hub routes. Local API calls skip access checks by default; use `overrideAccess: false` with the acting user unless a reviewed internal operation deliberately supplies its own checks. See [Payload access control](https://payloadcms.com/docs/local-api/access-control).
+An authority record is a mandate or a participation, expressed as one row:
 
-## GitHub organisation
+```sql
+authority_records
+─────────────────────────────────────────────
+id            bigint
+account_id    bigint  → accounts
+kind          enum    'mandate' | 'participation'
+role          text    e.g. 'wg.contact_point', 'body.liaison'
+scope_type    enum    'platform' | 'body' | 'working_group' | …
+scope_id      bigint  the row the role applies to
+status        enum    'active' | 'ended' | …
+council_seat  text    resolved seat key, when the role carries one
+starts_at     timestamptz
+ends_at       timestamptz   null while current
+substitute    boolean       covering a seat held by someone else
+migrated_from text          provenance for backfilled rows
+```
 
-Keep the initial team structure small:
+Two fields carry most of the meaning. **`kind`** separates a *mandate* — a responsibility conferred by a governance process (election, selection, appointment) — from *participation* — a grant of access (joining a working group, a team enrolment). The distinction matters downstream: mandates derive from S-series policy, and several checks ask "is this a mandate" rather than "does this role exist". **`role`** is a key into a controlled vocabulary — `AUTHORITY_ROLES` in `src/lib/authority.ts` — that declares what the role is allowed to look like:
 
-| Group | GitHub access | Purpose |
-| --- | --- | --- |
-| Two named owners | Organisation Owner | Recovery, billing, integrations, and security settings |
-| Hub maintainers | Maintain on `hub` | Releases, issues, and repository upkeep |
-| Developers | Write on `hub` | Branches, code review, and pull requests |
-| Issue triage | Triage on `hub` | Reports, labels, and contributor support |
-| Occasional contributors | Public forks | Propose changes without organisation membership |
+```ts
+focal_point: {
+  label: 'Global Focal Point',
+  scopeTypes: ['platform'],
+  councilSeat: 'focal_point',
+  capabilities: [
+    'council.vote',
+    'constituency.coordinate',
+    'points.award',
+    'intelligence.contacts.read',
+  ],
+  requiresCw: true,   // requires active Constituency Work membership (S17)
+},
+```
 
-Set the organisation’s base permission to **None**; the public repository remains readable. Grant additional access through teams, keep repository creation with owners, and require two-factor authentication once every current member has enrolled. Add a second owner who is authorised to hold the organisation’s assets and has independent recovery access.
+Every role in the registry cites the policy it encodes — S13 for bodies and Council, S25 for contact-point mandates, S15 for liaisons, S10 for elections. When you add a role, you add the citation with it.
 
-GitHub’s built-in [repository roles](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization) are enough to start. Avoid paid custom roles or a separate team for every topic. GitHub access must not automatically grant Hub staff access or production credentials.
+## From rows to permissions
 
-Keep one approving review and an up-to-date branch as the normal merge rules. Only `unnobatroo` has a pull-request exception to these two requirements. Passing checks, resolved comments, and branch protections remain mandatory. Reconsider the exception once a second maintainer can review routinely.
+Nothing in the code checks `authority_records` directly for a permission decision. The single entry point is `deriveAuthority()` in `src/lib/authority.ts`, which every endpoint and collection hook reaches through `src/lib/access.ts`. Given an account, it produces an `AccessProfile`:
 
-## Hosting and operations
+```ts
+interface AccessProfile {
+  teamRoles: string[]                                  // legacy team ids
+  wgAssignments: { wgSlug: string; role: string }[]
+  negotiationAssignments: { scopeType: string; scopeId: string; role: string }[]
+  councilSeats: string[]       // 'wg:finance', 'org:12', …
+  bodyScopes: string[]         // platform-body scopes the account sits in
+  records: { … }               // resolved current rows, for audit and display
+  unmappedRecords: number      // rows whose role resolved to nothing
+}
+```
 
-Use separate staging and production databases, credentials, and deployment environments. Give contributors local sample data. Restrict production deployment and secrets to named operators, and use a separate read-only role when support genuinely needs database access.
+Two rules in `deriveAuthority` are worth memorising because they define the system's temperament:
 
-Name an owner and deputy for releases, membership operations, content publishing, and incident response. Review appointments and technical access every three months and at handover. Remove obsolete sessions, tokens, team access, and service grants when responsibilities end.
+- **Deny, never widen.** A row whose `role` string matches no registry entry — say a legacy `overlord` value migrated from an older system — resolves to nothing. It is counted in `unmappedRecords`, visible to operators, and grants zero capabilities. Unknown data is a signal, never a loophole.
+- **Scopes gate roles.** `resolveRecordRole` only resolves a registry key when the record's `scope_type` is inside that role's declared `scopeTypes`. A `focal_point` record scoped to a working group is invalid on its face, even though `focal_point` is a real role — the registry says it only exists at `platform` scope.
 
-Before promoting the single-app migration, verify the access matrix with public, member, staff, cross-group, expired-assignment, and service-account tests. Include both custom endpoints and generated APIs. A passing build does not establish permission parity.
+## Council seats and substitutes
+
+Council authority is the subtlest part of the model because the seat belongs to the *scope*, not the person. A working group holds a Council seat; the person holding `wg.contact_point` there occupies it. Two consequences follow.
+
+First, seats are the electorate — `councilElectorate` in `src/lib/decisionRuntime.ts` counts distinct seats with an eligible holder, not accounts. A substitute covering a vacant seat does not inflate the electorate, and a holder whose Constituency Work membership has lapsed does not count.
+
+```mermaid
+flowchart TB
+    WG["Working group: Finance"] -->|holds| Seat["Council seat<br/>'wg:finance'"]
+    CP["Contact point<br/>authority record"] -->|occupies| Seat
+    Sub["Substitute record<br/>substitute = true"] -.->|covers while vacant| Seat
+    Seat --> Electorate["councilElectorate<br/>(counts seat once)"]
+```
+
+Second, **substitutes** are rows, not hacks. A substitute record carries `substitute = true` against the same seat, scoped so it can *only* confer the covered seat's vote — the role registry keeps substitute grants confined to what the principal's record would have provided. Granting a substitute requires locking *both* accounts in a fixed order, which brings us to concurrency.
+
+## Writing records safely
+
+All writes go through `src/lib/authorityService.ts` — `grantAuthority`, `endRecord`, `revokeAuthority`. Direct inserts into `authority_records` outside that module are a bug by definition. The write path serialises concurrent operations with two layers:
+
+1. **Advisory locks** on every account involved, acquired ascending and deduplicated (`withAuthorityLock` in `src/lib/authorityLock.ts`). The deterministic ordering is what makes deadlock impossible.
+2. **Row locks** inside the transaction, then the write.
+
+```mermaid
+sequenceDiagram
+    participant A as grantAuthority()
+    participant L as advisory lock
+    participant T as transaction
+    participant DB
+
+    A->>L: lock accounts [7, 42] (sorted)
+    L->>DB: pg_advisory_xact_lock(7)
+    L->>DB: pg_advisory_xact_lock(42)
+    A->>T: begin
+    T->>DB: re-read + re-validate principal row
+    T->>DB: insert authority_records
+    T->>DB: commit (locks release)
+```
+
+The re-read inside the lock is load-bearing. The endpoint checked the record was valid *before* acquiring the lock; between check and lock, another request may have ended it. Re-validating inside the transaction is what makes the check meaningful — the same pattern appears in the membership-record end endpoint and in substitute grants.
+
+A partial unique index on `(account_id, role, scope_type, scope_id) WHERE status = 'active'` is the database's own guarantee that an account cannot hold the same active record twice, even if two racing requests both pass validation.
+
+## Time windows
+
+Records carry `starts_at` / `ends_at` because authority in YOUNGO is genuinely time-bounded: elected mandates have terms, project roles end with the project, participation lapses. `deriveAuthority` only sees records inside their window, and grants that start in the future are honoured when their time comes — a record dated for next month grants nothing today.
+
+## What this means in practice
+
+- **Adding a role** = an entry in `AUTHORITY_ROLES` with label, allowed `scopeTypes`, capabilities, and a policy citation. Then grant it through the service.
+- **Checking authority in an endpoint** = call `accessProfile(req)` (or the hook-level equivalent) and test capabilities/seats — never hand-join `authority_records`.
+- **Granting or ending** = `grantAuthority` / `endRecord` in `authorityService.ts`. Let it lock; don't lock around it differently.
+- **Debugging "why can't X do Y"** = look at their rows (`member/admin/accounts/:id` shows records), then check `unmappedRecords` for strings the registry doesn't know, then check the window dates.

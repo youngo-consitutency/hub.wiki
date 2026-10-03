@@ -1,30 +1,35 @@
-## Branch rules
+# Project maintenance
 
-`main` requires a pull request, resolved review conversations, and passing `Node 22` and `Node 24` checks from GitHub Actions. Force pushes and deletion are blocked. These protections have no exceptions.
+The recurring work that keeps the Hub healthy — dependency hygiene, review tooling, the documentation loop, and the few housekeeping habits that prevent slow rot.
 
-A separate rule requires one approving review and a branch that is up to date with `main`. New changes dismiss older approvals, and someone other than the last pusher must approve. Only `unnobatroo` can bypass this rule, and only when merging a pull request. Passing checks remain mandatory for that account too.
+## Dependencies
 
-Auto-merge is disabled because GitHub enables it for the whole repository, rather than for one account.
+Dependabot watches the repo (`.github/dependabot.yml`). Review bumps the same way as any PR — the CI matrix runs on them, and the neon-preview workflow deliberately skips Dependabot PRs (a dependency bump proves nothing against a fresh Neon branch, and Dependabot can't see secrets anyway). Prefer versions at least a week old over `latest` — new releases are where supply-chain surprises live.
 
-Version tags matching `v*` cannot be moved or deleted. Create them only for an intentional release.
+## The review loop
 
-The workflow uses read-only repository permissions, exact action commit versions, and a disposable PostgreSQL 16 database. It runs lint, build, migrations, seed, API and browser tests, and a production dependency audit on Node 22 and 24. A `Pre-production smoke` job then starts the built app against a fresh disposable database and verifies `/healthz`, the anonymous-auth rejection, generated-account login, an authenticated member read, and the API error-contract shape. A separate workflow runs CodeRabbit review on pull requests.
+CI carries the mechanical checks — Prettier, ESLint, the build, both Node versions, the migration chain, the MCP handshake, payload-types drift. CodeRabbit reviews PRs with repo-scoped learnings and the invariants from `AGENTS.md`; its config lives in `.coderabbit.yaml` and encodes the project's non-negotiables (migrations carry no data, one authority store, deny-not-widen, lock ordering, the MCP never sees `DATABASE_URL`). When CodeRabbit flags something, the finding is usually right — the threads it opened on the authority consolidation were real bugs, not noise.
 
-## Stacked pull requests
+## Documentation
 
-Keep branches small and stack dependent work: open the follow-up PR against the earlier branch rather than `main`. GitHub retargets each PR automatically as its base merges, so merge the chain in order from the bottom. Do not squash unrelated branches together to shortcut the chain.
+This wiki is the long-form documentation; the README and contributor guides stay deliberately concise and link here. Update the wiki when:
 
-## Releases
+- the architecture or a domain model changes (the authority consolidation required rewriting this book's permissions chapter — do that work, don't let pages go stale);
+- a new endpoint domain or capability lands;
+- an operational procedure changes (deploy, seed, rotate).
 
-Release notes should name the commit, user-facing changes, and any database or deployment steps. Verify staging before production. A release tag is not deployment evidence.
+`AGENTS.md` in the repo is the machine-facing version of the same contract — keep its invariants accurate; reviewers and agents both read it.
 
-## Updating the wiki
+## Hygiene
 
-```sh
-git clone https://github.com/youngo-consitutency/hub.wiki.git
-cd hub.wiki
-```
+- **No member data in git, ever.** Provisioning goes to databases; the repo gets schema and code.
+- **`.env*` files stay local.** The gitignore already covers them; `.env.example` documents the shape without the values.
+- **Secrets rotate when exposed.** A key in a committed file, a log, or a config someone screenshotted is a key to rotate — the Neon preview key and `PAYLOAD_SECRET` especially.
+- **Migrations are append-only.** Fix forward; never edit an applied migration.
+- **Kill scratch processes.** The dev server, the MCP smoke server, and Docker Postgres are all things people forget are running.
 
-The wiki uses `master`. Review changes before pushing: the main repository’s branch rules do not cover it. GitHub displays the page title automatically, so do not repeat it as a Markdown heading.
+## Where to watch
 
-Use British English. Keep page names stable, use `##` for sections, and check links after editing. Preserve identifiers, official titles, and quotations.
+- **CI** — `.github/workflows/verify.yml` on every PR; red means stop.
+- **Audit trail** — `/api/member/admin/audit` is the operational record; anomalies there precede incidents.
+- **`unmappedRecords`** — a rising count in access profiles means role strings the registry doesn't know are accumulating; that's data drift, not a bug, but it needs an operator's eye.

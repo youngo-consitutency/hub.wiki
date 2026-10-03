@@ -1,202 +1,110 @@
-The YOUNGO Hub brings public information, member activity and internal review processes into one system. It is designed so that different groups of users can work within the same platform without automatically gaining access to areas outside their responsibilities.
+# How the Hub works
 
-Public visitors can explore YOUNGO, its working groups, youth conferences and shared resources. Members can sign in to contribute to group work, events, opportunities, decisions and other internal processes. People with additional responsibilities, such as working-group contacts or reviewers, receive access to the relevant parts of the system.
+The Hub is one application wearing three faces. A public website explains what YOUNGO is and publishes its working groups, conferences and resources. A member interface behind sign-in carries the constituency's daily work: group workspaces, events, opportunities, decisions, elections and membership housekeeping. And a set of API endpoints carries the staff and review workflows that never appear on the public site. All of it runs inside a single Next.js process, backed by a single PostgreSQL database, and the member-facing JavaScript lives in `spa/` as a small framework-free app that mounts into the pages Next.js serves.
 
-## Platform structure
+The deliberate surprise is what is missing. There is no admin panel. Payload's generated admin UI is disabled, and no equivalent was built to replace it. Staff administration — verifying an account, reviewing a membership appeal, publishing a decision — happens through API endpoints protected by the same permission rules as everything else, or through terminal scripts that call the Payload local API directly. This is a security decision as much as an aesthetic one: every admin surface that exists must be defended, and a generic CRUD panel that can edit any row in any collection is exactly the surface you do not want reachable by accident.
 
-The Hub is divided into three connected spaces.
+## The shape of the system
 
-| Space | Purpose | Access |
-| --- | --- | --- |
-| Public website | YOUNGO information, working groups, youth conferences and resources | Anyone |
-| Member Hub | Group work, events, opportunities, contributions, decisions, voting and requests | Members, depending on their status and responsibilities |
-| Staff console | Administrative records, configuration and system management | Separately authorised staff accounts |
+```mermaid
+flowchart TB
+    subgraph Clients
+        Pub[Public visitors]
+        Mem[Members]
+        Staff[Staff & reviewers]
+        Agents[MCP agents]
+    end
 
-These spaces use the same underlying platform, but they do not share the same permissions.
+    subgraph App["Next.js application (one process)"]
+        Web[Public website & member SPA]
+        API["REST endpoints<br/>/api/*"]
+        Payload[Payload CMS<br/>local API]
+        Access["Access engine<br/>src/lib/access.ts"]
+    end
 
-The shared resource collection also sits inside the Hub. When material is imported from another source, its original attribution and review status are retained. Inclusion in the resource collection should not be interpreted as an endorsement by YOUNGO.
+    subgraph Data["PostgreSQL"]
+        Auth["authority_records"]
+        Rest[Collections:<br/>accounts, decisions,<br/>content, events…]
+    end
 
-## Request and access flow
+    MCP["mcp-content server<br/>(separate process)"]
+    Mail["Email / push<br/>delivery"]
 
-The browser provides the interface, while the Hub server is responsible for enforcing access rules and interacting with the database.
+    Pub --> Web
+    Mem --> Web
+    Staff --> API
+    Web --> API
+    Agents --> MCP --> API
+    API --> Access --> Payload
+    Payload --> Data
+    API --> Mail
+```
 
-Whenever someone opens a group, submits a proposal, changes a record or performs another protected action, the browser sends the request together with the user's session. The server then checks the person's identity, membership status and relevant responsibilities before deciding whether the request should continue.
+Two arrows in that diagram deserve attention. The first is that every write — from a browser, a staff script, or an agent — funnels through the same access engine. There is no privileged path that skips `src/lib/access.ts`. The second is that `mcp-content`, the HTTP service that lets LLM agents create and review content, is a *separate process* that talks to the Hub over its public HTTP API. It holds no database credentials of its own; it cannot see anything an ordinary authenticated client could not.
 
-Only an authorised request can read or modify protected records.
+## One database, one authority model
 
-This distinction is important because interface-level restrictions are not security controls. Hiding a button can improve the user experience, but the same permission rule must still be enforced by the server.
+Earlier iterations of the Hub kept two overlapping stores for "who is allowed to do what": a legacy participation ledger and a newer mandates table, with a layer of supersession logic keeping them coherent. That duplication has been retired. A single table, `authority_records`, now records every scoped responsibility in the constituency — working-group contact points, Council seats, body liaisons, team memberships, safeguarding officers — as a row with a role, a scope, a time window and provenance.
+
+This matters because authority in YOUNGO is never ambient. A working-group contact point can manage their own group's events and records, but nothing in that mandate spills over to a neighbouring group. Modelling each responsibility as a row rather than a flag on the account is what makes that scoping enforceable — the chapter on [[Organisation and permissions]] covers the model in full.
+
+```mermaid
+flowchart LR
+    subgraph Record["authority_records row"]
+        Role[role<br/>wg.contact_point]
+        Scope["scope<br/>working_group:47"]
+        Window["starts_at → ends_at"]
+        Prov[provenance<br/>kind, migrated_from]
+    end
+
+    Record --> Derive["deriveAuthority()<br/>resolves role → capabilities"]
+    Derive --> Cap["Capabilities used by<br/>endpoints & hooks"]
+```
+
+## The request lifecycle
+
+Every protected action travels the same route, whether it originates in a browser fetch, an MCP tool call or a script. The browser sends the request with the member's session; the endpoint resolves the account, derives their access profile from `authority_records`, and only then touches the data.
 
 ```mermaid
 sequenceDiagram
     actor Member
     participant Browser as Member interface
     participant Server as Hub server
-    participant Access as Access checks
-    participant DB as PostgreSQL database
+    participant Access as Access engine
+    participant DB as PostgreSQL
 
-    Member->>Browser: Open a group or submit a proposal
-    Browser->>Server: Send request with session
-    Server->>Access: Check identity, status and responsibility
+    Member->>Browser: Open a group / submit a proposal
+    Browser->>Server: Request + session cookie
+    Server->>Access: Resolve account, derive profile
+    Access->>DB: Read authority_records
+    DB-->>Access: Scoped, time-bounded records
+    Access-->>Server: Capabilities for this account
 
     alt Allowed
-        Server->>DB: Read or update permitted records
+        Server->>DB: Read or write permitted rows
         DB-->>Server: Result
         Server-->>Browser: Permitted result
-        Browser-->>Member: Show result
     else Not allowed
         Server-->>Browser: Sign-in or access error
-        Browser-->>Member: Explain what is missing
     end
 ```
 
-## Accounts, assignments and responsibilities
+Interface-level hiding is never the security boundary. A hidden button is a courtesy; the same rule is enforced again server-side on every request. When you review a pull request that adds a member-facing feature, this is the question to ask: does the *endpoint* check, or only the component?
 
-An account represents a person or organisation using the Hub. Responsibilities are stored separately as assignments rather than being treated as broad account-wide privileges.
+## Where the rules come from
 
-An assignment links an account to a specific scope, such as a working group, team, YOUNGO body or organisation, and records the role held within that scope.
+The permission vocabulary is not invented by the code — it encodes YOUNGO's actual governing documents. The role registry in `src/lib/authority.ts` cites its sources: the S13 Governance Policy for bodies and Council seats, the S25 mandate for working-group contact points, S17 for membership, S10 for elections, S23 and S04 for safeguarding. When the policy says a Council seat belongs to a working group rather than a person, the data model follows: seats resolve to scopes, and substitutes cover rather than duplicate.
 
-This allows permissions to stay local to the responsibility that created them. For example, a working-group contact may need to manage events, records and membership information for their own group, but that should not give them equivalent access to every other working group.
+The same discipline applies to data. The repository contains schema and code, never member data — there are no seed files full of invented names, no hard-coded officers, no fixture rows committed to source. A fresh deployment is empty until a provisioning script or an operator fills it, and demo environments get their casts generated into the database, not into git. [[Data and migrations]] explains why that matters and how migrations carry structure without carrying rows.
 
-For this reason, access checks consider both the role and the scope in which that role applies.
+## The moving parts, briefly
 
-Assignments are created through the relevant appointment, selection or governance process. They can also include an active period through `startsAt` and `endsAt`. They should not be treated as arbitrary fields that can be changed directly through the generated API.
+Beyond the core loop above, the Hub carries several self-contained domains, each with its own chapter in this book:
 
-The staff console follows a separate access model. A normal member account does not become a staff-console account simply because it receives an `admin` label or another high-level role inside the member system.
+- **Governance** — decision pipelines from draft to outcome, Council electorates, selections, and credential-based elections. See [[Governance and decisions]].
+- **Content** — a draft → review → publish pipeline for pages, resources, announcements and opportunities, used identically by members and agents. See [[Content and publishing]].
+- **Negotiations** — track workspaces, document versioning, extraction review and contribution projects for UNFCCC negotiation work.
+- **Intelligence** — read-only query adapters over Hub data with strict evidence rules, plus a narrow, human-approved writeback for research notes. Its invariants are documented in `AGENTS.md` and enforced in `src/lib/access.ts`.
+- **Notifications** — an outbox model that drains email and web-push through a cron endpoint, with categories members can opt out of individually. See [[Notifications and delivery]].
 
-The following diagram shows the main relationships between accounts, assignments and several core Hub entities. It is intentionally simplified and does not represent every database field.
-
-```mermaid
-classDiagram
-    Account "1" --> "0..*" Assignment : holds
-    Assignment "0..*" --> "1" Scope : applies within
-    Scope <|-- WorkingGroup
-    Scope <|-- Team
-    Scope <|-- Body
-    Scope <|-- Organisation
-    Account "1" --> "0..*" DecisionProposal : proposes
-    DecisionProposal "1" --> "0..*" DecisionBallot : receives
-    Account "1" --> "0..*" FundingRequest : submits
-    WorkingGroup "1" --> "0..*" Event : organises
-
-    class Account {
-        membershipStatus
-        membershipTrack
-    }
-
-    class Assignment {
-        scopeType
-        scopeId
-        role
-        status
-        startsAt
-        endsAt
-    }
-
-    class DecisionProposal {
-        status
-        version
-        consultationEndsAt
-        votingEndsAt
-    }
-```
-
-Election ballots are handled separately from ordinary decision ballots.
-
-The account-linked `DecisionBallot` relationship shown above describes ballots used in normal decision-making processes. It should not be interpreted as the design used for secret elections.
-
-The current election implementation uses a separate credential-based approach, but it still relies on trust in the Hub server. It is therefore not an independently verifiable cryptographic election system.
-
-## Decisions and voting
-
-The Hub can record a decision-making process from the initial proposal through consultation, revision, voting and the final outcome.
-
-A proposal normally begins in a draft state. Once presented, it can move into consultation, where members provide feedback. The proposal can then be revised before moving to the actual decision stage.
-
-Some decisions may be adopted through consensus, while others move to a formal vote. Voting outcomes depend on the applicable rules, including eligibility, support thresholds and quorum requirements.
-
-Different YOUNGO bodies and process types may follow different timelines or additional procedures. The state diagram below therefore represents the main route rather than every possible transition.
-
-```mermaid
-stateDiagram-v2
-    [*] --> Draft
-    Draft --> Consultation: Present proposal
-    Consultation --> Revision: Resolve feedback
-    Revision --> Decision: Present revised proposal
-    Decision --> Adopted: Record consensus
-    Decision --> Voting: Open eligible vote
-    Voting --> Adopted: Required support and quorum
-    Voting --> Rejected: Insufficient support
-    Voting --> FailedQuorum: Too few eligible votes
-    Adopted --> [*]
-    Rejected --> [*]
-    FailedQuorum --> [*]
-```
-
-Other cases, including withdrawals, vetoes and accelerated processes, follow their own rules.
-
-The system also keeps operational state separate from formal political or organisational status. For example, a proposal appearing as adopted inside a demo deployment does not mean YOUNGO has actually endorsed it.
-
-Recording a decision, formally endorsing a position, publishing material and transmitting it outside YOUNGO are separate actions and should remain separate in both the software and the surrounding governance process.
-
-## Content and assistant tools
-
-Members can suggest content through the Hub, after which it moves through the relevant editorial and review process.
-
-Editors can prepare or revise submitted material, while authorised publishers are responsible for final review and publication. This keeps content creation separate from the authority to publish it.
-
-Assistant tools connect to the Hub through a separate service called `mcp-content`.
-
-The service does not receive direct database credentials. Instead, it holds a Hub account credential and communicates with the platform through the same application-level interfaces used by other clients.
-
-As a result, assistant-generated changes remain subject to normal permissions, review queues and audit records. An assistant cannot bypass the Hub's access model simply because it is operating through an automated interface.
-
-Research produced by an assistant must retain its sources and make clear when the information still requires verification. Research output alone does not approve, publish, endorse or transmit material.
-
-Where dedicated assistant tools exist for proposals or other governed processes, they still sit inside the relevant human review and approval flow.
-
-## Technology stack
-
-The Hub combines a Next.js application, Payload CMS, PostgreSQL and a React-based member interface.
-
-| Component | Role | Main location |
-| --- | --- | --- |
-| Next.js | Hosts the website, API, staff console, health endpoint and calendar feeds | `src/app` |
-| Payload CMS | Defines collections, authentication, the admin console and database migrations | `src/payload.config.ts`, `src/collections`, `src/db/migrations` |
-| PostgreSQL | Stores accounts, content, assignments, workflows and audit records | Accessed through Payload and `pg` in `src/lib/pg.ts` |
-| React SPA | Provides the member-facing interface and client-side navigation | `spa/src`, mounted through `src/components/SpaRoot.tsx` |
-| Domain API | Provides the JSON endpoints used by the member interface | `src/endpoints`, registered through `src/endpoints/index.ts` |
-| Domain logic | Contains framework-independent rules for decisions, memberships, tallies and similar processes | `src/lib`, `src/modules` |
-| Shared vocabulary | Contains labels and constants shared between the server and member interface | `spa/shared` |
-| Content MCP | Exposes Hub content and actions to assistant tools without direct database access | `mcp-content` |
-
-The Next.js application exposes several important routes. The main API is available through `/api/[...slug]`, while the staff console is mounted at `/console`. Operational checks use `/healthz`, and calendar feeds are exposed through `/ics/*`.
-
-The member interface is implemented as a React single-page application under `spa/src` and mounted into the main application through `src/components/SpaRoot.tsx`.
-
-The domain API is kept separate from the member interface itself. Its endpoints live under `src/endpoints`, while business rules that should not depend on HTTP or UI behaviour live under `src/lib` and `src/modules`.
-
-This separation is intended to keep rules such as decision windows, membership checks and vote tallies reusable and testable without tying them directly to one interface.
-
-## Notifications and background work
-
-Delivery work is decoupled from requests. Email broadcasts and push campaigns enqueue per-recipient jobs in `notification_outbox` and return immediately; delivery runs in the background with leases, retries and deduplication, so a slow provider cannot time out the request and a duplicate enqueue cannot double-send. See [Notifications and delivery](Notifications-and-delivery).
-
-## Testing
-
-The integration test suite uses Vitest and lives under `tests/int`.
-
-These tests run against a real server and database so that API behaviour, persistence and access rules can be tested together rather than only as isolated functions.
-
-End-to-end tests use Playwright and live under `tests/e2e`. They cover user-facing flows across both the member interface and the staff console.
-
-Together, the two test layers are intended to catch both backend integration problems and failures in real browser-based workflows.
-
-## Deployments and environments
-
-A deployment is a running instance of the Hub.
-
-The codebase itself does not determine whether that instance is a development, demo or live environment. That depends on the surrounding configuration, including the database, secrets, delivery settings and external services connected to it.
-
-For the same reason, a successful software build does not prove that a live deployment is ready.
-
-A build only confirms that the application could be produced successfully from the current source code. Deployment readiness also depends on configuration, migrations, secrets, external services, access controls and the state of the environment itself.
+Each of these is a consumer of the authority model, not a parallel system — a contact point's ability to publish to their group's page is the same `authority_records` row that lets them manage its events. That is the unifying idea of the Hub: one store of truth for who may do what, and every feature deriving from it rather than inventing its own answer.

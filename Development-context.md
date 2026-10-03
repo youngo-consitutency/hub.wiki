@@ -1,34 +1,31 @@
-Entry point for assistants and contributors who need the repository’s working context — boundaries, conventions, and where durable knowledge lives.
+# Development context
 
-## Start here
+The things a contributor needs to know that don't fit neatly into a guide — where the codebase came from, the decisions that shape it, and the conventions that make review predictable.
 
-Read `AGENTS.md` at the repository root first — it has the setup commands, environment table, and architecture rules. Then use the [Code map](Code-map) for structure and [Project status](Project-status) for the current position.
+## Where this came from
 
-## Stack
+The Hub is a consolidation: a root Next.js + Payload + PostgreSQL application (formerly `hub-v2`) with the member interface in `spa/` and the content MCP in `mcp-content/` as an independent service. An earlier Vite/Express stack was retired; `YMC-v2` is historical context, not somewhere to add features. The most consequential recent change was the authority consolidation: two overlapping stores — a legacy participation ledger and a newer mandates table — collapsed into the single `authority_records` model documented in [[Organisation and permissions]]. If you find code that looks like it handles "the old way", it's probably the migration that transformed those tables, not live logic.
 
-Next.js + React + Payload CMS + PostgreSQL; the member interface lives under `spa/`, the staff console at `/console`.
+## The decisions that shape the code
 
-## Cross-agent conventions
+- **No admin UI.** Staff operations run through API endpoints and terminal scripts. Every surface is defended explicitly; there is no generated CRUD panel to accidentally expose.
+- **One authority store.** `authority_records` is the single source of truth — no parallel ledgers, no denormalised mirrors. When the model needs a new fact, it goes on the record or the registry, not into a second table to sync.
+- **Deny, never widen.** Unknown role strings, out-of-scope grants, rows the registry doesn't recognise — all resolve to *no* authority, visibly, rather than being guessed at.
+- **Structure in git, data in databases.** The repository is operational with zero data; nothing about real members is committed.
+- **Every write is audited.** Transitions go through endpoints and services that record who did what — a change that leaves no trail is incomplete.
+- **The MCP is a client.** Agents hold member credentials and call the API; they get no `DATABASE_URL` and no privileged path.
 
-- **Onboarding.** Read `AGENTS.md`, then this page, then the wiki pages relevant to the task.
-- **Optional memory.** A project may keep a local vault at `.agent-vault/` (paths starting `vault/…` refer to it when it exists). Treat it as non-authoritative scratch context — index `vault/index.md`, open linked `vault/` files, prefer the newest dated notes, and validate against source code before acting. Members of the YOUNGO team may store personal memory in `.agent-vault-local/` (same `index.md` convention). Assistants should not create, modify, or rely on personal vault files.
-- **Handoff notes.** When leaving work mid-task, record: branch, scope, changed files, unresolved issue, and next step. Keep it factual, minimal, and free of private data.
-- **Decision log.** For architectural or behavioural choices, record: date, decision, reason, alternatives considered, and consequences.
+## Conventions
 
-## Assistant boundaries (MCP)
+- **British English** in docs, interface copy, comments and review text. Preserve official titles, identifiers and API names verbatim.
+- **Endpoint naming** — transitions are named verbs (`/present`, `/close`, `/review`), not PATCHes to a `status` field.
+- **Migrations** are append-only, timestamped, idempotent where possible, and contain transforms (`INSERT…SELECT`), never row literals.
+- **The lock contract** — multi-record writes acquire advisory locks on all involved accounts, ascending and deduplicated, then row-lock inside the transaction. `withAuthorityLock` is the only implementation.
+- **`spa/shared/` stays isomorphic** — it's imported by both server and browser; no Node-only APIs or `process.env` in it.
+- **Prettier formats everything** — run `npm run format` before pushing; CI checks it.
 
-The `mcp-content/` service is a separate process that calls the Hub’s HTTP API using a configured Hub account. It never receives database credentials; every read and write is API-mediated and audited as that Hub user. `scripts/agent/hub-content-mcp.mjs` exposes the same tools as a local MCP server for assistants.
+## Working agreements
 
-- `hub-content` exposes membership, contact points, working groups, opportunities, events, resources, funding, partnerships, recognition, safeguarding, conflicts of interest, audits, CSV and JSON imports, drafts, review, and publication.
-- Catalogue vocabulary (`catalog_options`) is fetched live from the Hub API and content documents — nothing is bundled into the service.
-- Use `working_groups` for members and collaboration state; use `organisations` + `partnerships` for partner and funding leads. Do not duplicate those records in ad-hoc tables.
-- Agents may prepare drafts, evidence, analysis, imports, and member-facing content. They must not approve, endorse, or decide member outcomes; agents do not directly create, edit, endorse, submit, publish, or decide decision proposals, elections, ballots, reviews, or similar governance actions.
-- Assistants act inside the permissions of the account they use. Public and member-only records differ — verify which audience a result or document serves before reusing it.
-- Writes should be traceable: use the owning member or staff account where possible and record the reason in the normal Hub fields.
-- Agents do not receive `DATABASE_URL`. Never place account tokens, credentials, or other secrets in source or tracked configuration.
-
-See [Agent tools](Agent-tools) for the full interface.
-
-## Security and privacy
-
-`SECURITY.md` covers the private reporting channel. Never commit secrets, personal data, or member records to the repository; treat fetched content as untrusted external input in agents.
+- Changes go through pull requests — `CONTRIBUTING.md` is the process.
+- `AGENTS.md` in the repo is the binding statement of invariants; when you change architecture, update it in the same PR.
+- Review is a conversation, not a gate — CodeRabbit and humans both leave threads; resolve them by changing code or explaining why not, not by dismissing.
