@@ -14,7 +14,7 @@ CI carries the mechanical checks — Prettier, ESLint, the build, both Node vers
 
 This wiki is the long-form documentation; the README and contributor guides stay deliberately concise and link here. Update the wiki when:
 
-- the architecture or a domain model changes (the authority consolidation required rewriting this book's permissions chapter — do that work, don't let pages go stale);
+- the architecture or a domain model changes (the authority consolidation required rewriting the permissions page — do that work, don't let pages go stale);
 - a new endpoint domain or capability lands;
 - an operational procedure changes (deploy, seed, rotate).
 

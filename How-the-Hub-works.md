@@ -46,7 +46,7 @@ Two arrows in that diagram deserve attention. The first is that every write — 
 
 Earlier iterations of the Hub kept two overlapping stores for "who is allowed to do what": a legacy participation ledger and a newer mandates table, with a layer of supersession logic keeping them coherent. That duplication has been retired. A single table, `authority_records`, now records every scoped responsibility in the constituency — working-group contact points, Council seats, body liaisons, team memberships, safeguarding officers — as a row with a role, a scope, a time window and provenance.
 
-This matters because authority in YOUNGO is never ambient. A working-group contact point can manage their own group's events and records, but nothing in that mandate spills over to a neighbouring group. Modelling each responsibility as a row rather than a flag on the account is what makes that scoping enforceable — the chapter on [[Organisation and permissions]] covers the model in full.
+This matters because authority in YOUNGO is never ambient. A working-group contact point can manage their own group's events and records, but nothing in that mandate spills over to a neighbouring group. Modelling each responsibility as a row rather than a flag on the account is what makes that scoping enforceable — [[Organisation and permissions]] covers the model in full.
 
 ```mermaid
 flowchart LR
@@ -99,7 +99,7 @@ The same discipline applies to data. The repository contains schema and code, ne
 
 ## The moving parts, briefly
 
-Beyond the core loop above, the Hub carries several self-contained domains, each with its own chapter in this book:
+Beyond the core loop above, the Hub carries several self-contained domains, each with its own page here:
 
 - **Governance** — decision pipelines from draft to outcome, Council electorates, selections, and credential-based elections. See [[Governance and decisions]].
 - **Content** — a draft → review → publish pipeline for pages, resources, announcements and opportunities, used identically by members and agents. See [[Content and publishing]].
