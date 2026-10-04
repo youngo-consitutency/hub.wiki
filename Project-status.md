@@ -29,4 +29,4 @@ Where the platform stands — what's real and shipped, what's deliberately absen
 
 ## In flight
 
-Watch open PRs for what's moving. Recent landed work: the authority-store consolidation, the dead-code sweep, review tooling (`.coderabbit.yaml`), and the MCP CI smoke job.
+Watch open PRs for what's moving. Recent landed work: the authority-store consolidation, the member interface's absorption into the App Router, the dead-code sweep, review tooling (`.coderabbit.yaml`), the MCP CI smoke job, and the agent-infrastructure pass (shared `.agents/skills`, the project-scoped `memory` bank, `sync:mcp`, and the autofix-token CI fix).

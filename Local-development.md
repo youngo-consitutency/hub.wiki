@@ -76,6 +76,19 @@ CI checks that committed types match the schema — if you changed a collection 
 | `npm run format` / `format:check` | Prettier write / check |
 | `npm run build` | Production build + typecheck |
 | `npm run test:int` / `test:e2e` | Integration / browser suites |
+| `npm run sync:mcp` | Write project MCP servers into local agent configs |
+
+## Agent tooling (optional)
+
+If you work with AI coding agents, two extras wire them into the project:
+
+```bash
+npx skills experimental_install   # restore .agents/skills into your agent
+# add HINDSIGHT_API_KEY to .env.local (ask a maintainer for the bank key)
+npm run sync:mcp                  # writes memory + hub-content into agent configs
+```
+
+`sync:mcp` is idempotent — re-run it after pulling changes to `scripts/agent/sync-mcp.mjs`. Its outputs are gitignored, so never hand-edit or commit them. [[Agent tools]] covers the setup in detail.
 
 ## Common setup failures
 

@@ -66,6 +66,7 @@ server.mjs            HTTP service — /mcp JSON-RPC, /healthz, bearer-token aut
 lib/mcpServer.mjs     one shared server factory used by both transports
 lib/client.mjs        the Hub HTTP API client the tools call
 scripts/agent/hub-content-mcp.mjs   the stdio transport (in root scripts/)
+scripts/agent/sync-mcp.mjs          renders local agent MCP configs from env — the only place that wiring is defined
 ```
 
 The MCP is a *client* of the Hub, not a part of it — it holds `HUB_TOKEN` (or email/password) and calls the same endpoints members do. It is never given `DATABASE_URL`. [[Agent tools]] covers it.

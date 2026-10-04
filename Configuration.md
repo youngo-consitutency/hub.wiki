@@ -37,9 +37,17 @@ Without SMTP the outbox simply queues — nothing is lost, and `/api/member/admi
 | `HUB_EMAIL` / `HUB_PASSWORD` | Alternative to `HUB_TOKEN`: the MCP logs in for a session |
 | `MCP_TOKEN` | Bearer token the *MCP service itself* requires from its callers |
 | `MCP_ALLOW_ANONYMOUS` | `1` permits unauthenticated MCP calls — local development only |
-| `MCP_BASE_URL` | Where the MCP finds the Hub API (default `http://localhost:3000`) |
+| `HUB_ORIGIN` | Where the MCP finds the Hub API (default `http://localhost:3000`) |
 
 The bright-line rule: the MCP gets `HUB_TOKEN`, never `DATABASE_URL`. It is an API client; giving it the database defeats the entire isolation.
+
+## Agent session memory
+
+| Variable | Purpose |
+|---|---|
+| `HINDSIGHT_API_KEY` | Key for the project-scoped `memory` MCP bank agents share for session memory — `.env.local` only, never committed |
+
+`npm run sync:mcp` writes the `memory` server into local agent configs (`.mcp.json`, `.zed/settings.json`, `.agents/tool-cfg/*`) and picks up `HUB_*` credentials to add `hub-content`. [[Agent tools]] covers the setup.
 
 ## Operational flags
 
