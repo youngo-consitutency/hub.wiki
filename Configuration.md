@@ -47,7 +47,7 @@ The bright-line rule: the MCP gets `HUB_TOKEN`, never `DATABASE_URL`. It is an A
 |---|---|
 | `HINDSIGHT_API_KEY` | Key for the project-scoped `memory` MCP bank agents share for session memory — `.env.local` only, never committed |
 
-`npm run sync:mcp` writes the `memory` server into local agent configs (`.mcp.json`, `.zed/settings.json`, `.agents/tool-cfg/*`) and picks up `HUB_*` credentials to add `hub-content`. [[Agent tools]] covers the setup.
+`npm run sync:mcp` writes the unified `hub` server into local agent configs (`.mcp.json`, `.zed/settings.json`, `.agents/tool-cfg/*`) — content tools when `HUB_*` credentials are present, memory tools when `HINDSIGHT_API_KEY` is. [[Agent tools]] covers the setup.
 
 ## Operational flags
 

@@ -9,7 +9,7 @@ flowchart LR
     end
 
     subgraph MCP["mcp-content — separate process"]
-        Stdio["stdio transport<br/>scripts/agent/hub-content-mcp.mjs"]
+        Stdio["stdio transport<br/>scripts/agent/hub-mcp.mjs<br/>(+ session-memory tools)"]
         HTTP["HTTP service<br/>mcp-content/server.mjs · /mcp"]
         Srv["one shared server factory<br/>lib/mcpServer.mjs"]
         Stdio --> Srv
@@ -28,7 +28,7 @@ flowchart LR
     Srv -->|"HUB_TOKEN — member credentials"| API
 ```
 
-Two transports, one implementation: `lib/mcpServer.mjs` builds the tool registry once, and both `scripts/agent/hub-content-mcp.mjs` (stdio, for agents running alongside a CLI) and `mcp-content/server.mjs` (HTTP, for remote agents) wrap it. Whatever works over one transport works identically over the other.
+Two transports, one implementation: `lib/mcpServer.mjs` builds the tool registry once, and both `scripts/agent/hub-mcp.mjs` (stdio, for agents running alongside a CLI) and `mcp-content/server.mjs` (HTTP, for remote agents) wrap it. The stdio entry additionally attaches the shared session-memory tools (`lib/memory.mjs`, when `HINDSIGHT_API_KEY` is set) so local agents configure a single `hub` server; the HTTP service serves content tools only — memory is session state for this project's maintainers, and attaching it remotely would land other consumers' recall in our bank.
 
 The two rules that make this safe:
 
@@ -80,10 +80,10 @@ Callers then hit `/mcp` with JSON-RPC, passing the `MCP_TOKEN` as a bearer or in
 
 ```json
 {
-  "hub-content": {
+  "hub": {
     "command": "node",
-    "args": ["scripts/agent/hub-content-mcp.mjs"],
-    "env": { "HUB_BASE_URL": "https://hub.example", "HUB_TOKEN": "…" }
+    "args": ["scripts/agent/hub-mcp.mjs"],
+    "env": { "HUB_ORIGIN": "https://hub.example", "HUB_TOKEN": "…", "HINDSIGHT_API_KEY": "…" }
   }
 }
 ```
@@ -129,7 +129,7 @@ Separately from the content service, the repo ships the tooling maintainers' own
 npx skills experimental_install   # reads skills-lock.json
 ```
 
-**Session memory** — a project-scoped `memory` MCP server (Hindsight bank `youngo-hub`) gives agents shared recall/retain of decisions and findings across sessions. It is deliberately *not* in global agent config — project knowledge must not leak into other projects' sessions. To wire it into your local tools:
+**Session memory** — the project-scoped Hindsight bank `youngo-hub` gives agents shared recall/retain of decisions and findings across sessions. It ships inside the `hub` stdio server described above — `lib/memory.mjs` proxies the bank's MCP tools through it — so there is one server entry, not two. It is deliberately *not* in global agent config: project knowledge must not leak into other projects' sessions. To wire it into your local tools:
 
 ```bash
 # .env.local
@@ -141,4 +141,4 @@ npm run sync:mcp                  # writes .mcp.json, .zed/settings.json,
                                   # and .agents/tool-cfg/{devin,cursor,codex}
 ```
 
-Every output path is gitignored — the script is the only place the wiring is defined, so never hand-edit its outputs; rerun it after a key rotation. Restart your agent to pick the config up, then `memory` exposes the Hindsight tool surface (`retain`, `recall`, `reflect`). When Hub credentials (`HUB_EMAIL`/`HUB_TOKEN`) are present, the same run also adds the `hub-content` stdio server described above.
+Every output path is gitignored — the script is the only place the wiring is defined, so never hand-edit its outputs; rerun it after a key rotation. Restart your agent to pick the config up, then `hub` exposes the content tools plus the Hindsight surface (`retain`, `recall`, `reflect`, …). The run needs `HINDSIGHT_API_KEY`, Hub credentials, or both — the server enables whichever side it has credentials for.
