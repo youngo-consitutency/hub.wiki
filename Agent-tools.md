@@ -118,3 +118,27 @@ CI proves this handshake on every PR — `scripts/ci/mcp-smoke.mjs` boots the se
 - **Read what a member can't.** Every read goes through the access engine; restricted project material needs an explicit scoped grant, same as for people.
 
 The governing document for all of this is `AGENTS.md` — its invariants (no broad apply-now reuse, citations on proposal writes, independent human approval before canonical records change) are the contract any future agent capability is reviewed against.
+
+## Agents working *on* the Hub
+
+Separately from the content service, the repo ships the tooling maintainers' own agents use:
+
+**Skills** — `.agents/skills/` carries the non-negotiables (`hub-invariants` first) plus domain recipes (`hub-endpoints`, `hub-authority`, `hub-member-ui`, `hub-data`, `hub-mcp`) and the shared `neon-*`, `ponytail-*`, and `typesafe-ai` sets. After cloning, restore them into your agent's skill directories:
+
+```bash
+npx skills experimental_install   # reads skills-lock.json
+```
+
+**Session memory** — a project-scoped `memory` MCP server (Hindsight bank `youngo-hub`) gives agents shared recall/retain of decisions and findings across sessions. It is deliberately *not* in global agent config — project knowledge must not leak into other projects' sessions. To wire it into your local tools:
+
+```bash
+# .env.local
+HINDSIGHT_API_KEY=hsk_…          # ask a maintainer
+```
+
+```bash
+npm run sync:mcp                  # writes .mcp.json, .zed/settings.json,
+                                  # and .agents/tool-cfg/{devin,cursor,codex}
+```
+
+Every output path is gitignored — the script is the only place the wiring is defined, so never hand-edit its outputs; rerun it after a key rotation. Restart your agent to pick the config up, then `memory` exposes the Hindsight tool surface (`retain`, `recall`, `reflect`). When Hub credentials (`HUB_EMAIL`/`HUB_TOKEN`) are present, the same run also adds the `hub-content` stdio server described above.
