@@ -26,4 +26,5 @@ The Hub is a consolidation: a root Next.js + Payload + PostgreSQL application (f
 
 - Changes go through pull requests — `CONTRIBUTING.md` is the process.
 - `AGENTS.md` in the repo is the binding statement of invariants; when you change architecture, update it in the same PR.
+- Agent contributors get their grounding from `.agents/skills/` (per-domain recipes — authority, endpoints, member UI, data, MCP) and share session memory through the `memory` MCP server (Hindsight bank `youngo-hub`: `recall` tagged `project:youngo-hub` before work, `retain` verified findings after). There is no local file vault.
 - Review is a conversation, not a gate — CodeRabbit and humans both leave threads; resolve them by changing code or explaining why not, not by dismissing.
