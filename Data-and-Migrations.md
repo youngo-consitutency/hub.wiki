@@ -1,5 +1,3 @@
-# Data and migrations
-
 Two facts define the Hub's relationship with data, and everything on this page follows from them: the repository contains schema, never rows; and every change to that schema is a versioned, reviewed file in `src/db/migrations/`.
 
 ## Why migrations exist at all

@@ -1,5 +1,3 @@
-# Project maintenance
-
 The recurring work that keeps the Hub healthy — dependency hygiene, review tooling, the documentation loop, and the few housekeeping habits that prevent slow rot.
 
 ## Dependencies

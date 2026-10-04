@@ -1,5 +1,3 @@
-# Testing
-
 Two suites guard the Hub, and they are honest about what each is for: the integration suite proves the domain logic against a live server and database, and the end-to-end suite proves the browser experience. Neither mocks the access engine — the point of the tests is that permission rules, transitions and concurrency behave correctly against the real thing.
 
 ## The suites

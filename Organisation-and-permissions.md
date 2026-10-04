@@ -1,5 +1,3 @@
-# Organisation and permissions
-
 Everything the Hub knows about who may do what lives in one table. This page is the reference for that table — `authority_records` — and for the engine that turns its rows into permissions. If you are changing anything that touches access control, read this first.
 
 ## Accounts, organisations and scopes

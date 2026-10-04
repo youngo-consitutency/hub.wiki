@@ -1,12 +1,10 @@
-# Code map
-
 A guided tour of where things live. Read it alongside [[How the Hub works]] — this is the same architecture, viewed from the filesystem.
 
 ## The three source trees
 
 ```
-src/          the server — Next.js app, Payload collections, endpoints, domain modules
-spa/          the member interface — framework-free JS mounted into served pages
+src/          the application — Next.js routes, Payload collections, endpoints,
+              member interface, domain modules
 mcp-content/  the independent content MCP service — HTTP + stdio, its own process
 scripts/      seed, CI, agent and operational entry points
 tests/        vitest integration specs + playwright e2e
@@ -20,7 +18,10 @@ src/endpoints/          REST handlers, one file per domain
 src/lib/                the engine room — access, authority, notifications, views
 src/modules/            larger domains that outgrew lib/: platform, negotiation
 src/db/migrations/      versioned schema migrations — structure only, never data
-src/app/                Next.js routes that serve the site and mount the SPA
+src/member/             the member interface — pages, components, session, guards
+src/shared/             modules shared with mcp-content — plain .js
+src/app/                App Router routes — member UI in (site)/(member),
+                        Payload API under (payload)
 ```
 
 The files that matter most, in the order a newcomer should read them:
@@ -44,16 +45,19 @@ The files that matter most, in the order a newcomer should read them:
 
 One file per domain, ~200 endpoints total. The naming is regular enough to navigate blind: `/api/decisions/*` for the decision pipeline, `/api/member/team/*` for staff workflows, `/api/governance/*` for elections and selections, `/api/negotiations/*` for track work, `/api/intelligence/*` for the query adapters, `/api/push/*` and `/api/notifications/*` for delivery. [[API reference]] walks the conventions.
 
-## `spa/` — the member interface
+## `src/member/` — the member interface
 
 ```
-spa/src/lib/        router (wouter), session, permissions, data access (swr)
-spa/src/components/ views — workspaces, decisions, elections, profile, team
-spa/shared/         modules shared with the server — opportunities, protocol,
-                    platform constants — imported by both sides
+src/member/pages/        route components — workspaces, decisions, elections, profile
+src/member/components/   shared views — Shell, AccessGate, MemberGate, ui kit
+src/member/lib/          session, guards, the router bridge, data access (swr)
+src/shared/              modules shared with mcp-content — opportunities,
+                         protocol, platform constants
 ```
 
-`spa/shared/` deserves a note: it is the one directory imported by both the server and the browser, so everything in it must stay isomorphic — no `process.env`, no Node-only APIs. Breaking that rule fails the build in a confusing place.
+Every member URL is a real App Router route under `src/app/(site)/(member)` — thin page wrappers over these components. The layout applies the gate chain (`AccessGate` → `AccountProvider` → `MemberGate` → `Shell`), and `lockedFor()` in `member/lib/guards` is the single source for route guards.
+
+`src/shared/` deserves a note: `mcp-content` imports it under plain `node`, so its files must stay `.js` and Node-safe — no `process.env`, no Node-only APIs, no TypeScript syntax. Breaking that rule fails the MCP smoke test, not the web build.
 
 ## `mcp-content/` — the agent surface
 

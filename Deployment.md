@@ -1,5 +1,3 @@
-# Deployment
-
 The Hub deploys to Vercel with its database on Neon, and every pull request gets a live preview with its own isolated database branch. This page covers the pipeline end to end — what deploys where, what the preview actually proves, and the runbook for the things that go wrong.
 
 ## The topology
@@ -40,7 +38,7 @@ A preview is only as useful as its isolation, and the pipeline is built to provi
 
 - **Its own Neon branch** — migrations run against a copy of the schema, so a breaking migration fails in CI rather than on the shared preview.
 - **`EMAIL_RECIPIENT_ALLOWLIST` set** — preview environments can send mail, but only to a defined list, so a test notification never reaches a real member.
-- **`HUB_DEMO_MODE` on** — the UI marks the deployment as demo so nobody mistakes seeded content for real governance.
+- **`NEXT_PUBLIC_HUB_DEMO` on** — the UI marks the deployment as demo so nobody mistakes seeded content for real governance.
 - The branch is torn down when the PR closes (`pull_request.closed` → cleanup job), so previews don't leak databases.
 
 ## Deploying to production

@@ -1,5 +1,3 @@
-# Notifications and delivery
-
 The Hub sends email and web push through a single outbox. Nothing sends straight from the request that caused it — a notification is written to a queue row first, then a separate drain step delivers it. This is what keeps a slow SMTP server from stalling a decision transition, and what makes delivery failures retryable rather than lost.
 
 ## The outbox model

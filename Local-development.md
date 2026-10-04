@@ -1,5 +1,3 @@
-# Local development
-
 This page takes a fresh machine to a running Hub in about fifteen minutes. It assumes Node 22+ (the CI matrix tests 22 and 24), Docker for Postgres, and a checkout of the repository.
 
 ## Get the database running

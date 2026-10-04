@@ -1,5 +1,3 @@
-# Member guide
-
 This guide is for the people the Hub is built for: members of the constituency who sign in to do work, not to administer the platform. It describes what you can do and, where it helps, *why* the system behaves the way it does. You do not need to know how the Hub is implemented to use it — but knowing the model makes the odd corners less odd.
 
 ## Signing in and your account
@@ -10,7 +8,7 @@ Your profile carries your membership **track** and **status**. Track is which ki
 
 ## Working groups and workspaces
 
-Each working group has a workspace at `/member/workspace/:slug`. Joining a group creates a participation record — a real, dated entry in the system, not just a list entry — which is what later lets the platform answer "who is in this group" authoritatively. If you hold a responsibility in the group (contact point, for instance), that appears alongside your participation as a separate record with its own time window.
+Each working group has a workspace at `/workspace/:slug`. Joining a group creates a participation record — a real, dated entry in the system, not just a list entry — which is what later lets the platform answer "who is in this group" authoritatively. If you hold a responsibility in the group (contact point, for instance), that appears alongside your participation as a separate record with its own time window.
 
 Workspaces carry the group's events, resources, decisions and progress. What you can *edit* inside a workspace depends on your records there: members participate, contact points manage. The interface hides what you cannot use, but the underlying rule is always enforced server-side — a direct link to a page you cannot use will still decline politely.
 

@@ -1,6 +1,4 @@
-# Demo environments
-
-The hosted demo exists to show the platform to people who can't or shouldn't see production — funders, partner constituencies, new members evaluating the Hub before joining. It runs the same code as production with two deliberate differences: `HUB_DEMO_MODE` is set, and its database holds a generated population rather than real members.
+The hosted demo exists to show the platform to people who can't or shouldn't see production — funders, partner constituencies, new members evaluating the Hub before joining. It runs the same code as production with two deliberate differences: `NEXT_PUBLIC_HUB_DEMO` is set, and its database holds a generated population rather than real members.
 
 ## The population rule
 
@@ -12,7 +10,7 @@ The corollary: if the demo needs new scenario data, write or extend the provisio
 
 - The interface marks the deployment visibly as a demo, so a screenshot of an "adopted" motion there cannot be mistaken for a real YOUNGO decision.
 - Mail respects `EMAIL_RECIPIENT_ALLOWLIST`, so demo notifications stay inside the demo.
-- Provisioning scripts may provision accounts and content freely — the guardrails are `HUB_DEMO_MODE` plus the allowlist, not a read-only database.
+- Provisioning scripts may provision accounts and content freely — the guardrails are `NEXT_PUBLIC_HUB_DEMO` plus the allowlist, not a read-only database.
 
 ## Refreshing the demo
 

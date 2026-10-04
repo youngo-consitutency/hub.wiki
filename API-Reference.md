@@ -1,5 +1,3 @@
-# API reference
-
 The Hub's API is plain REST over `/api/*`, session-cookie authenticated, with the permission checks server-side on every call. This page is the orientation — conventions, auth, error shapes — with the surface organised by domain rather than an exhaustive per-endpoint dump. When in doubt, the handler files in `src/endpoints/` are the definitive spec: one file per domain, the paths at the top of each.
 
 ## Conventions

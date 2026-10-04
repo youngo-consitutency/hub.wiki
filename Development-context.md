@@ -1,10 +1,8 @@
-# Development context
-
 The things a contributor needs to know that don't fit neatly into a guide — where the codebase came from, the decisions that shape it, and the conventions that make review predictable.
 
 ## Where this came from
 
-The Hub is a consolidation: a root Next.js + Payload + PostgreSQL application (formerly `hub-v2`) with the member interface in `spa/` and the content MCP in `mcp-content/` as an independent service. An earlier Vite/Express stack was retired; `YMC-v2` is historical context, not somewhere to add features. The most consequential recent change was the authority consolidation: two overlapping stores — a legacy participation ledger and a newer mandates table — collapsed into the single `authority_records` model documented in [[Organisation and permissions]]. If you find code that looks like it handles "the old way", it's probably the migration that transformed those tables, not live logic.
+The Hub is a consolidation: a root Next.js + Payload + PostgreSQL application (formerly `hub-v2`) with the member interface as App Router routes backed by `src/member/`, and the content MCP in `mcp-content/` as an independent service. An earlier Vite/Express stack — and the interim wouter SPA that succeeded it — was retired; `YMC-v2` is historical context, not somewhere to add features. The most consequential recent changes were the authority consolidation (two overlapping stores collapsed into the single `authority_records` model documented in [[Organisation and permissions]]) and the member interface's absorption into the App Router. If you find code that looks like it handles "the old way", it's probably a migration artefact, not live logic.
 
 ## The decisions that shape the code
 
@@ -21,7 +19,7 @@ The Hub is a consolidation: a root Next.js + Payload + PostgreSQL application (f
 - **Endpoint naming** — transitions are named verbs (`/present`, `/close`, `/review`), not PATCHes to a `status` field.
 - **Migrations** are append-only, timestamped, idempotent where possible, and contain transforms (`INSERT…SELECT`), never row literals.
 - **The lock contract** — multi-record writes acquire advisory locks on all involved accounts, ascending and deduplicated, then row-lock inside the transaction. `withAuthorityLock` is the only implementation.
-- **`spa/shared/` stays isomorphic** — it's imported by both server and browser; no Node-only APIs or `process.env` in it.
+- **`src/shared/` stays isomorphic** — `mcp-content` loads it under plain `node`, so it is `.js` only, with no Node-only APIs or `process.env`.
 - **Prettier formats everything** — run `npm run format` before pushing; CI checks it.
 
 ## Working agreements

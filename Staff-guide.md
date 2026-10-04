@@ -1,5 +1,3 @@
-# Staff guide
-
 "Staff" on the Hub does not mean "people with an admin panel". There isn't one. This guide is for the people who keep the platform honest — verifying accounts, reviewing appeals, running provisioning, answering "why can't this person do X" — using the tools that actually exist: the staff API endpoints, terminal scripts, and the database itself.
 
 ## Your access is records, not a badge
@@ -14,7 +12,7 @@ Staff capability comes from `authority_records` like everyone else's — a `plat
 
 **Review queues.** Partnerships (`/member/team/partnerships`), recognition nominations, conflicts of interest, safeguarding cases and privacy requests each have a review endpoint with the same shape: list → inspect → `/review` or `/respond` with a decision. The audit trail records every transition with who made it.
 
-**Notifications.** `/member/admin/notifications/send` dispatches a manual notice; `/outbox` shows what is queued and delivered; `/preview` renders a template before it goes anywhere.
+**Notifications.** The API endpoints `/api/member/admin/notifications/send`, `/preview` and `/outbox` dispatch a manual notice, render a template, and show what is queued and delivered.
 
 ## Terminal operations
 

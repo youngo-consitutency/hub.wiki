@@ -1,5 +1,3 @@
-# Governance and decisions
-
 The Hub does not treat governance as a generic polls feature. It models the constituency's actual decision pipeline — the one the S-series policies describe — from the moment a proposal is drafted to the moment the outcome is recorded, including the failure modes: insufficient support, too few votes, a confirmed veto, a withdrawal. This page walks that pipeline, then covers the two related machines beside it: selections and elections.
 
 ## The decision lifecycle

@@ -1,5 +1,3 @@
-# Configuration
-
 Every knob the Hub has is an environment variable, read at boot from `.env.local` (locally) or the host's env (deployed). This page is the reference: what each one does, what happens when it's absent, and which ones are secrets in the "rotate if exposed" sense.
 
 ## Required to boot
@@ -47,7 +45,7 @@ The bright-line rule: the MCP gets `HUB_TOKEN`, never `DATABASE_URL`. It is an A
 
 | Variable | Purpose |
 |---|---|
-| `HUB_DEMO_MODE` | Marks an environment as demo — surfaced in the UI so nobody mistakes demo content for real governance |
+| `NEXT_PUBLIC_HUB_DEMO` | Marks an environment as demo — the UI shows a banner and robots stay noindexed. `HUB_DEMO_MODE` is an accepted alias |
 | `HUB_DISABLE_RATE_LIMIT` | Turns off throttles — test environments only |
 | `PRINT_ADMIN_RESET_URLS` | Emergency opt-in: lets provisioning print a reset URL for a **newly created** bootstrap admin. Routine deploys never print reset URLs |
 | `SENTRY_DSN` | Error reporting. Scrubbed server-side — see the note below |

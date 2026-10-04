@@ -1,10 +1,8 @@
-# Project status
-
 Where the platform stands — what's real and shipped, what's deliberately absent, and what's in flight. This page is a snapshot; the repository is the authority.
 
 ## The platform today
 
-**Core architecture** — consolidated. One Next.js + Payload + PostgreSQL application; member SPA under `spa/`; independent `mcp-content` service; the retired Vite/Express stack removed.
+**Core architecture** — consolidated. One Next.js + Payload + PostgreSQL application; the member interface as App Router routes (`src/member/` mounted under `(site)/(member)`); independent `mcp-content` service; the retired Vite/Express stack and the interim wouter SPA both removed.
 
 **Authority model** — consolidated into `authority_records`. The legacy `assignments`/`appointments` dual store, its supersession machinery, and the `accounts.team_roles` mirror are gone; ~1,900 records backfilled with provenance. One derivation engine, one write service, one lock contract.
 

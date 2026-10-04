@@ -1,5 +1,3 @@
-# Agent tools
-
 The Hub ships a first-class interface for AI agents: an MCP (Model Context Protocol) service that lets an LLM read catalogues, draft content, submit opportunities and work review queues — through the same HTTP API and the same permission checks a human member uses. An agent on this system is a member with a token, nothing more. That constraint is the design.
 
 ## The architecture
