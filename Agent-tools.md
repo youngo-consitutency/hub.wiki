@@ -142,3 +142,14 @@ npm run sync:mcp                  # writes .mcp.json, .zed/settings.json,
 ```
 
 Every output path is gitignored — the script is the only place the wiring is defined, so never hand-edit its outputs; rerun it after a key rotation. Restart your agent to pick the config up, then `hub` exposes the content tools plus the Hindsight surface (`retain`, `recall`, `reflect`, …). The run needs `HINDSIGHT_API_KEY`, Hub credentials, or both — the server enables whichever side it has credentials for.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `[hub-mcp] dependencies not installed` (or a raw `ERR_MODULE_NOT_FOUND`) | Fresh clone — `node_modules` missing | `npm ci` in the repo root |
+| `[hub-mcp] content credentials: missing` at boot | No `HUB_*` in `.env.local` | Add `HUB_TOKEN` or `HUB_EMAIL`+`HUB_PASSWORD`, rerun `npm run sync:mcp` |
+| `[hub-mcp] memory tools unavailable` | `HINDSIGHT_API_KEY` unset, revoked, or the bank unreachable | Check the key; rerun `npm run sync:mcp` |
+| A remote MCP dies at startup with `Unauthorized` | OAuth token expired (hosted GitHub/Supabase-style servers) | Re-authenticate in the client, or prefer a personal access token — project servers use API keys precisely to avoid this |
+
+Boot diagnostics go to stderr, so look in your agent's MCP logs first — the server announces its credential status on every start.
