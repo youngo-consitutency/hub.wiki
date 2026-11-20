@@ -17,14 +17,19 @@
 
 - [[Local development]]
 - [[Code map]]
+- [[Architecture]]
 - [[Data and migrations]]
 - [[API reference]]
 - [[Testing]]
+- [[Design system]]
+- [[Accessibility audits and local data]]
 
 ### Part IV — Operating
 
 - [[Configuration]]
 - [[Deployment]]
+- [[Backups]]
+- [[Hosting and costs]]
 - [[Demo environments]]
 - [[Project maintenance]]
 

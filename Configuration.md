@@ -4,7 +4,7 @@ Every knob the Hub has is an environment variable, read at boot from `.env.local
 
 | Variable | Purpose | Notes |
 |---|---|---|
-| `DATABASE_URL` | PostgreSQL connection string | Local: `postgres://postgres:postgres@localhost:5433/youngo_dev`. Deployed: the Neon pooled connection string |
+| `DATABASE_URL` | PostgreSQL connection string | Local: `postgres://postgres:postgres@localhost:5433/youngo_dev`. Deployed: the Supabase transaction pooler URL (port 6543) |
 | `PAYLOAD_SECRET` | Signs sessions and encrypts tokens | Any long random string. Losing it invalidates every session |
 | `APP_BASE_URL` | Canonical origin for links in mail, feeds | e.g. `https://hub.youngo.example` |
 
@@ -59,6 +59,13 @@ The bright-line rule: the MCP gets `HUB_TOKEN`, never `DATABASE_URL`. It is an A
 | `SENTRY_DSN` | Error reporting. Scrubbed server-side — see the note below |
 | `VERCEL_URL` / `VERCEL_BRANCH_URL` | Set by Vercel; used to derive the deployment's own origin |
 
+## Database TLS
+
+| Variable | Purpose | Notes |
+|---|---|---|
+| `DATABASE_CA` | PEM of the CA that signed the database's certificate | Set for Supabase, whose root is private. Unset, TLS follows the connection string. Public, not a secret |
+| `HUB_MIGRATE_PREVIEW` | `1` lets a Vercel preview build run migrations | Preview environment only, and only against the preview database |
+
 ## Sentry and privacy
 
 `SENTRY_DSN` is optional and the Sentry config is defensive by default: `sendDefaultPii` off, request data filtered server-side before events leave. The rule that matters for reviewers is that member data does not get logged or shipped to Sentry — check `src/lib/sentry.ts` when you touch error paths.
@@ -67,9 +74,8 @@ The bright-line rule: the MCP gets `HUB_TOKEN`, never `DATABASE_URL`. It is an A
 
 | Variable | Where | Purpose |
 |---|---|---|
-| `NEON_PROJECT_ID` | GitHub `vars` | The Neon project preview branches attach to |
-| `NEON_API_KEY` | GitHub `secrets` | Authorises `neonctl` to create/delete `pr-*` branches |
-| Vercel envs | Vercel dashboard | `DATABASE_URL` (preview+prod), `PAYLOAD_SECRET`, `APP_BASE_URL` |
+| `BACKUP_DATABASE_URL` | GitHub `secrets` | Session pooler URL the nightly backup dumps from ([[Backups]]) |
+| Vercel envs | Vercel dashboard | `DATABASE_URL` and `DATABASE_CA` (production and preview), `HUB_MIGRATE_PREVIEW` (preview), `PAYLOAD_SECRET`, `APP_BASE_URL` |
 
 ## The one rule
 

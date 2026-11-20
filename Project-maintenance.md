@@ -2,7 +2,7 @@ The recurring work that keeps the Hub healthy — dependency hygiene, review too
 
 ## Dependencies
 
-Dependabot watches the repo (`.github/dependabot.yml`). Review bumps the same way as any PR — the CI matrix runs on them, and the neon-preview workflow deliberately skips Dependabot PRs (a dependency bump proves nothing against a fresh Neon branch, and Dependabot can't see secrets anyway). Prefer versions at least a week old over `latest` — new releases are where supply-chain surprises live.
+Dependabot watches the repo (`.github/dependabot.yml`). Review bumps the same way as any PR — the CI matrix runs on them. Prefer versions at least a week old over `latest` — new releases are where supply-chain surprises live.
 
 ## The review loop
 
@@ -22,7 +22,7 @@ This wiki is the long-form documentation; the README and contributor guides stay
 
 - **No member data in git, ever.** Provisioning goes to databases; the repo gets schema and code.
 - **`.env*` files stay local.** The gitignore already covers them; `.env.example` documents the shape without the values.
-- **Secrets rotate when exposed.** A key in a committed file, a log, or a config someone screenshotted is a key to rotate — the Neon preview key and `PAYLOAD_SECRET` especially.
+- **Secrets rotate when exposed.** A key in a committed file, a log, or a config someone screenshotted is a key to rotate — the database passwords and `PAYLOAD_SECRET` especially.
 - **Migrations are append-only.** Fix forward; never edit an applied migration.
 - **Kill scratch processes.** The dev server, the MCP smoke server, and Docker Postgres are all things people forget are running.
 

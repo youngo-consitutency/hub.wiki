@@ -2,7 +2,7 @@ Two facts define the Hub's relationship with data, and everything on this page f
 
 ## Why migrations exist at all
 
-The Hub runs in several databases at once — your local Docker Postgres, CI scratch databases, Neon preview branches per pull request, production. Without migrations each environment drifts: a column renamed here but not there, an index present locally and absent in production, discovered at the worst time. Migrations are how the schema is versioned alongside the code that depends on it. The alternative — Payload's auto-sync push mode — is fine for prototyping and dangerous in production, because it will happily drop and rename columns without asking.
+The Hub runs in several databases at once — your local Docker Postgres, CI scratch databases, the shared preview database, production. Without migrations each environment drifts: a column renamed here but not there, an index present locally and absent in production, discovered at the worst time. Migrations are how the schema is versioned alongside the code that depends on it. The alternative — Payload's auto-sync push mode — is fine for prototyping and dangerous in production, because it will happily drop and rename columns without asking.
 
 For an open-source project the migration chain is also the *installer*: a self-hoster checks out the repository, runs `npm run migrate` on an empty database, and the entire schema materialises in order.
 

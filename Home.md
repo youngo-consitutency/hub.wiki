@@ -11,8 +11,8 @@ That paragraph is the whole system. Everything else is detail.
 ## Where to go next
 
 - **Using the Hub** — [[Member guide]], [[Staff guide]], [[Content and publishing]], [[Notifications and delivery]]
-- **Building** — [[Local development]], [[Code map]], [[Data and migrations]], [[API reference]], [[Testing]]
-- **Operating** — [[Configuration]], [[Deployment]], [[Demo environments]], [[Project maintenance]]
+- **Building** — [[Local development]], [[Code map]], [[Architecture]], [[Data and migrations]], [[API reference]], [[Testing]], [[Design system]], [[Accessibility audits and local data]]
+- **Operating** — [[Configuration]], [[Deployment]], [[Backups]], [[Hosting and costs]], [[Demo environments]], [[Project maintenance]]
 - **Extending** — [[Agent tools]], [[Development context]], [[Project status]]
 
 ## Conventions

@@ -23,4 +23,4 @@ Confirm the target before running anything — the same command pointed at produ
 
 ## Preview deployments as demos
 
-The per-PR Neon-branch previews are disposable demos — they exist for review, seeded by `neon-preview.yml`, and are destroyed on merge. Use them for "does this change feel right" questions; use the hosted demo for "show someone the platform".
+Pull-request previews are disposable demos: they exist for review and use the shared preview database ([[Deployment]]). Use them for "does this change feel right" questions; use the hosted demo for "show someone the platform".

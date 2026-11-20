@@ -14,7 +14,7 @@ Where the platform stands — what's real and shipped, what's deliberately absen
 
 **Delivery** — outbox-based email + web push with per-category opt-out; VAPID provisioning scripted.
 
-**Operations** — Vercel deployment with per-PR Neon preview branches; CI covers lint, build, both Node versions, the full migration chain, payload-types drift, and an MCP handshake smoke test.
+**Operations** — Vercel deployment with a Supabase database, a separate preview database and nightly encrypted backups; CI covers lint, build, both Node versions, the full migration chain, payload-types drift, and an MCP handshake smoke test.
 
 ## Deliberately absent
 
